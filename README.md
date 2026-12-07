@@ -29,10 +29,10 @@ Pour imprimer l'affiche, ouvre `…/chalet-ruffus/#qr` et clique sur **Imprimer*
 - **Rapide** regroupe les produits les plus vendus. Les autres onglets suivent les catégories de la carte.
 - **Espèces** : touche le billet reçu ou tape le montant, et la caisse affiche ce qu'il faut rendre.
 - **Bancontact** s'encaisse en une seule touche.
-- **Tickets** : indique le nombre de tickets boissons (3 € pièce, sans rendu de monnaie). S'ils ne couvrent pas tout, le reste se paie en espèces ou par Bancontact.
+- **Chèque Saveur** : touche la valeur du chèque (ou tape-la). Il n'y a pas de rendu de monnaie ; s'il ne couvre pas tout, le reste se paie en espèces ou par Bancontact.
 - **Caution verre** ajoute 2 €. **Retour verre** retire 2 € ; s'il est seul sur le ticket, la caisse propose de rendre l'argent.
 - Après chaque vente, **Annuler** reste affiché quelques secondes. L'**Historique** permet aussi d'annuler une vente plus ancienne.
-- **Journée** donne le CA, le CA cash et le CA BC (les colonnes du planning), le nombre de tickets à se faire rembourser, les espèces attendues (fond de caisse compris) et les quantités vendues par produit.
+- **Journée** donne le CA, le CA cash, le CA BC (les colonnes du planning), le montant des chèques Saveur, les espèces attendues (fond de caisse compris) et les quantités vendues par produit.
 - Une journée de caisse va de 6h du matin à 6h le lendemain : les ventes après minuit comptent pour la veille.
 
 **Sécurité des données** : tout est enregistré dans le navigateur de la tablette. Chaque soir, fais **Journée → Exporter le jour (CSV)**. N'efface jamais les données du navigateur pendant le marché. Chaque tablette tient sa propre caisse.
@@ -47,9 +47,6 @@ Sur GitHub, ouvre `index.html`, clique sur le crayon et cherche `const CARTE`. T
 
 Valide avec **Commit changes**. La carte et la caisse se mettent à jour ensemble, en une minute environ.
 
-À compléter avant l'ouverture :
-- le prix de la **tartine de saumon** ;
-- le prix du **Kombucha Mani** ;
-- le **cornet de saucisson**, actuellement caché.
+À compléter avant l'ouverture : le prix de la **tartine de saumon** (cachée pour l'instant) et le **cornet de saucisson** (caché).
 
 Polices : Cinzel et Montserrat (licence SIL Open Font). QR code : bibliothèque qrcode-generator de Kazuhiko Arase (licence MIT).

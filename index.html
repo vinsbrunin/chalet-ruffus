@@ -60,6 +60,8 @@ section.cat .sous{display:block;text-align:center;font-size:11.5px;color:var(--g
 .item:last-child{border-bottom:none}
 .item .nom{font-weight:600;font-size:14.5px;letter-spacing:.04em;text-transform:uppercase}
 .item .detail{font-size:12.5px;color:var(--gris);font-style:italic;margin-top:3px;letter-spacing:.01em}
+.item .region{color:var(--or);font-weight:500;letter-spacing:.06em}
+.item .tag.coeur{background:#b8424f;color:#fff}
 .item .tag{display:inline-block;font-style:normal;font-size:9.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#000;background:var(--or);border-radius:3px;padding:1px 5px;margin-left:6px;vertical-align:2px}
 .item .prix{font-weight:600;color:var(--or-clair);text-align:right;font-variant-numeric:tabular-nums;font-size:15px;white-space:nowrap}
 .item .prix.vide{color:transparent}
@@ -128,7 +130,7 @@ section.cat .sous{display:block;text-align:center;font-size:11.5px;color:var(--g
 .pbtn small{display:block;font-size:11px;font-weight:500;margin-top:2px;opacity:.75}
 .pbtn.esp{background:#d9c38f}
 .pbtn.bc{background:#8fc1d9}
-.pbtn.tk{background:#c9a7d9}
+.pbtn.cs{background:#c9a7d9}
 .pbtn.rendre{grid-column:1/-1;background:#e39b9b}
 .pbtn:disabled{opacity:.3}
 
@@ -233,7 +235,6 @@ h4{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--or);
       <a href="https://www.instagram.com/lesvinsbruninguillier/" rel="noopener">Instagram</a>
       <a href="https://www.facebook.com/vinsbrunin/" rel="noopener">Facebook</a>
     </p>
-    <a class="equipe" href="#caisse">Espace équipe</a>
   </footer>
 </main>
 
@@ -289,6 +290,8 @@ h4{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--or);
    prix : un nombre (prix unique) OU { verre: …, bouteille: … }
    verre : libellé du service au verre ("Coupe" ou "Verre")
    actif : false pour cacher un produit (il reste dans la liste)
+   region : affichée après le nom (ex. Bourgogne) · nouveau : true ajoute « ♥ New »
+   options : ["Nature","Chorizo"] = une ligne sur la carte, une tuile par option en caisse
    Un produit sans prix (null) est caché automatiquement, sur la carte et en caisse.
    ===================================================================== */
 const CARTE = {
@@ -297,7 +300,6 @@ const CARTE = {
   dates: "Du 10 décembre 2026 au 3 janvier 2027",
   horaires: ["Tous les jours de 15h à minuit", "Fermé le 24 décembre · le 31 jusqu'à 2h"],
   caution: 2,        // caution par verre, en €
-  ticket: 3,         // valeur d'un ticket boisson des chalets partenaires, en €
   categories: [
     { id:"bulles", nom:"Mets des bulles dans ta vie", court:"Bulles", couleur:"#d4af6a", items:[
       { id:"ruffus-brut",   nom:"Ruffus Brut",         detail:"Vignoble des Agaises · Belgique", prix:{verre:8, bouteille:45}, verre:"Coupe" },
@@ -307,66 +309,70 @@ const CARTE = {
       { id:"confluence",    nom:"Champagne Confluence",detail:"Les Vallons · Blanc de blancs", prix:{bouteille:55} },
       { id:"drappier-bn",   nom:"Champagne Drappier",  detail:"Brut Nature · Pinot noir zéro dosage", prix:{bouteille:65} },
       { id:"ruinart-bdb",   nom:"Ruinart",             detail:"Blanc de blancs", prix:{bouteille:130} },
+      { id:"dom-perignon",  nom:"Dom Pérignon",        detail:"Vintage 2018", prix:{bouteille:300} },
     ]},
     { id:"spritz", nom:"Frozen Spritz", court:"Spritz", couleur:"#b48ad6", items:[
-      { id:"dandy-spritz", nom:"Dandy Spritz", detail:"La Dandyne, violette & citron Jacoulot", prix:8 },
-      { id:"hugo-spritz",  nom:"Hugo Spritz",  detail:"La Dandyne, fleur de sureau & citron Jacoulot", prix:8 },
+      { id:"spritz-violette", nom:"Spritz Violette",        detail:"La Dandyne & liqueur de violette Jacoulot", prix:8 },
+      { id:"spritz-citron",   nom:"Spritz Citron",          detail:"La Dandyne & liqueur Lemon Jacoulot", prix:8 },
+      { id:"spritz-sureau",   nom:"Spritz Fleur de sureau", detail:"La Dandyne & liqueur de fleur de sureau Jacoulot", prix:8 },
     ]},
     { id:"blancs", nom:"Vins blancs", court:"Blancs", couleur:"#e8dc9a", items:[
       { id:"chardonnay",  nom:"Chardonnay",       detail:"Domaine de la Provenquière · Pays d'Oc", prix:{verre:5, bouteille:20} },
       { id:"minervois",   nom:"Minervois Espérandieu", detail:"Domaine Cailhol Gautran", bio:true, prix:{verre:6, bouteille:25} },
       { id:"pouilly-fume",nom:"Pouilly-Fumé",     detail:"Château Favray", prix:{verre:8, bouteille:35} },
-      { id:"petit-chablis",nom:"Petit Chablis",   detail:"Domaine Christophe & Fils", prix:{bouteille:40} },
-      { id:"hcb",         nom:"Hautes-Côtes de Beaune", detail:"Les Perrières · Domaine d'Ardhuy", prix:{bouteille:50} },
+      { id:"petit-chablis",nom:"Petit Chablis",   region:"Bourgogne", detail:"Domaine Christophe & Fils", prix:{bouteille:40} },
+      { id:"hcb",         nom:"Hautes-Côtes de Beaune", region:"Bourgogne", detail:"Les Perrières · Domaine d'Ardhuy", prix:{bouteille:50} },
       { id:"condrieu",    nom:"Condrieu lieu-dit L'Aleau", detail:"Graeme & Julie Bott", prix:{bouteille:100} },
     ]},
     { id:"rouges", nom:"Vins rouges", court:"Rouges", couleur:"#b8424f", items:[
       { id:"chiroubles", nom:"Chiroubles",       detail:"Christophe Savoye", prix:{bouteille:30} },
       { id:"lenos",      nom:"Lenos Primitivo",  detail:"Gioia del Colle · Tenuta Patruno Perniola", prix:{bouteille:30} },
-      { id:"ladoix",     nom:"Ladoix",           detail:"Domaine d'Ardhuy", prix:{bouteille:50} },
+      { id:"ladoix",     nom:"Ladoix",           region:"Bourgogne", detail:"Pinot noir · Domaine d'Ardhuy", prix:{bouteille:50} },
     ]},
     { id:"doux", nom:"Vin doux", court:"Doux", couleur:"#e0a34f", items:[
       { id:"muscat-noel", nom:"Muscat de Noël", detail:"Domaine Dom Brial", prix:{verre:7, bouteille:30} },
     ]},
     { id:"chaud", nom:"Boissons chaudes", court:"Chaud", couleur:"#c27a45", items:[
-      { id:"vin-chaud",     nom:"Vin chaud",            detail:"by Brunin-Guillier", prix:5 },
+      { id:"vin-chaud",     nom:"L'exquis vin chaud",   detail:"by Brunin-Guillier · la vieille recette de Mamy", prix:5 },
       { id:"jack-coffee",   nom:"Jack Daniel's Coffee", detail:"", prix:8 },
       { id:"baileys-coffee",nom:"Bailey's Coffee",      detail:"", prix:8 },
       { id:"baileys-choco", nom:"Bailey's Choco chaud", detail:"by Storme Coffee", prix:8 },
       { id:"amaretto-coffee",nom:"Amaretto Coffee",     detail:"", prix:8 },
-      { id:"tiomeo-choco",  nom:"Tio Meo Choco",        detail:"Rhum Rosemont · Montréal", prix:8 },
+      { id:"tiomeo-choco",  nom:"Tio Meo Choco",        detail:"Rhum Rosemont · Montréal", prix:8, nouveau:true },
       { id:"cafe",          nom:"Café Grand Cru",       detail:"by Storme Coffee", prix:3 },
-      { id:"cappuccino",    nom:"Cappuccino",           detail:"", prix:3 },
-      { id:"noisette",      nom:"Café noisette",        detail:"", prix:3 },
-      { id:"latte",         nom:"Latte macchiato",      detail:"", prix:3 },
+      { id:"cappuccino",    nom:"Cappuccino",           detail:"by Storme Coffee", prix:3 },
+      { id:"noisette",      nom:"Café noisette",        detail:"by Storme Coffee", prix:3 },
+      { id:"latte",         nom:"Latte macchiato",      detail:"by Storme Coffee", prix:3 },
       { id:"choco",         nom:"Chocolat chaud",       detail:"by Storme Coffee", prix:3 },
     ]},
     { id:"zero", nom:"Sans alcool", court:"Sans alcool", couleur:"#5fb3a1", items:[
       { id:"divin",      nom:"Sauvignon sans alcool", detail:"Divin", prix:{verre:6, bouteille:25} },
       { id:"gin-zero",   nom:"Gin Tonic zéro",        detail:"Gin Sober Spirits", prix:8 },
       { id:"cuba-zero",  nom:"Cuba Libre zéro",       detail:"Rhum Sober Spirits & cola", prix:8 },
-      { id:"kombucha",   nom:"Kombucha",              detail:"Mani", prix:null },   // prix à compléter
+      { id:"kombucha",   nom:"Mani Kombucha",         detail:"Kafir Lime", prix:6 },
       { id:"coca",       nom:"Coca-Cola",             detail:"", prix:2 },
       { id:"coca-zero",  nom:"Coca-Cola Zéro",        detail:"", prix:2 },
       { id:"brunehaut",  nom:"Jus de Brunehaut",      detail:"", prix:2 },
       { id:"eau-plate",  nom:"Eau plate",             detail:"", prix:2 },
       { id:"eau-pet",    nom:"Eau pétillante",        detail:"", prix:2 },
     ]},
-    { id:"food", nom:"À grignoter", court:"À grignoter", couleur:"#9bb35f", items:[
+    { id:"food", nom:"Côté gourmand", court:"Gourmand", couleur:"#9bb35f", items:[
       { id:"patate",     nom:"La patate au foie gras", detail:"Foie gras Rougié & sel de vin", prix:4 },
       { id:"jamon",      nom:"Jamón de Bellota",       detail:"50 % Raza Ibérica", prix:15 },
       { id:"salchichon", nom:"Salchichón Ibérico",     detail:"", prix:7 },
+      { id:"buchettes",  nom:"Bûchettes",              detail:"Nature ou chorizo", prix:10, options:["Nature","Chorizo"] },
+      { id:"assiette-saumon", nom:"Assiette de saumon", detail:"by Olivier Claix", prix:10 },
       { id:"tartine",    nom:"Tartine de saumon",      detail:"Pain Quesnoy · saumon Olivier Claix", prix:null },   // prix à compléter
       { id:"saucisson",  nom:"Cornet de saucisson",    detail:"", prix:4, actif:false },                         // à confirmer
     ]},
   ],
-  // Tuiles de l'onglet « Rapide » de la caisse (identifiant:format — v = verre/coupe, b = bouteille, u = prix unique)
+  // Tuiles de l'onglet « Rapide » de la caisse (identifiant:format — v = verre/coupe, b = bouteille, u = prix unique, o0/o1 = options)
   rapide: ["ruffus-brut:v","ruffus-sauvage:v","ruffus-brut:b","ruffus-sauvage:b","chardonnay:v","minervois:v","pouilly-fume:v","muscat-noel:v",
-           "dandy-spritz:u","hugo-spritz:u","vin-chaud:u","cafe:u","choco:u","coca:u","coca-zero:u","eau-plate:u","eau-pet:u","brunehaut:u",
-           "patate:u","jamon:u","salchichon:u"],
+           "spritz-violette:u","spritz-citron:u","spritz-sureau:u","vin-chaud:u","cafe:u","choco:u","coca:u","coca-zero:u","eau-plate:u","eau-pet:u","brunehaut:u",
+           "patate:u","jamon:u","salchichon:u","assiette-saumon:u"],
   mentions: [
     "<b>Caution verre : {caution} €</b>, rendue au retour du verre.",
-    "<b>Paiement</b> : espèces, Bancontact et tickets boissons des chalets partenaires ({ticket} € le ticket, pas de rendu de monnaie).",
+    "<b>Paiement</b> : espèces, Bancontact et Chèque Saveur.",
     "Prix en euros, TVA comprise.",
     "Pas de vente d'alcool aux moins de 16 ans. Boissons contenant des spiritueux (cafés et chocolats arrosés, spritz) : 18 ans minimum.",
     "Les vins et bulles contiennent des sulfites. Pour tout autre allergène, demandez-nous la liste au comptoir.",
@@ -398,7 +404,7 @@ const BOUT  = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 function variantes(it){
   const v=[]; const p=it.prix;
   if(p==null || it.actif===false) return v;
-  if(typeof p==="number") v.push({k:"u", label:"", pu:p});
+  if(typeof p==="number"){ if(it.options) it.options.forEach((o,i) => v.push({k:"o"+i, label:o, pu:p})); else v.push({k:"u", label:"", pu:p}); }
   else { if(p.verre!=null) v.push({k:"v", label:it.verre||"Verre", pu:p.verre}); if(p.bouteille!=null) v.push({k:"b", label:"Bouteille", pu:p.bouteille}); }
   return v;
 }
@@ -428,7 +434,7 @@ function construireCarte(){
     if(aVerre && aBout) h+=`<div class="cols"><span></span><span>${VERRE}${esc(libVerre)}</span><span>${BOUT}Bouteille</span></div>`;
     else if(aBout) h+=`<div class="cols une"><span></span><span>${BOUT}Bouteille</span></div>`;
     items.forEach(it => {
-      const bio = it.bio ? '<span class="tag">Bio</span>' : "";
+      const bio = (it.region ? `<span class="region"> · ${esc(it.region)}</span>` : "") + (it.bio ? '<span class="tag">Bio</span>' : "") + (it.nouveau ? '<span class="tag coeur">♥ New</span>' : "");
       const tete = `<div><div class="nom">${esc(it.nom)}${bio}</div>${it.detail ? `<div class="detail">${esc(it.detail)}</div>` : ""}</div>`;
       const px = v => `<div class="prix ${v==null?"vide":""}">${v==null?"–":fmt(v)}</div>`;
       if(!obj(it)) h+=`<div class="item simple">${tete}<div class="prix">${fmt(it.prix)}</div></div>`;
@@ -437,7 +443,7 @@ function construireCarte(){
     });
     s.innerHTML=h; zone.appendChild(s);
   });
-  $("#mentions").innerHTML = CARTE.mentions.map(m => "<li><span>"+m.replace("{caution}",CARTE.caution).replace("{ticket}",CARTE.ticket)+"</span></li>").join("");
+  $("#mentions").innerHTML = CARTE.mentions.map(m => "<li><span>"+m.replace("{caution}",CARTE.caution)+"</span></li>").join("");
   // onglet actif selon le défilement
   const liens=[...nav.querySelectorAll("a")];
   const obs=new IntersectionObserver(ents => {
@@ -526,7 +532,7 @@ function rendreTicket(){
     const vide = !ticket.length;
     const b1=el("button",{class:"pbtn esp", onclick:()=>fenEspeces(t, {})}, "Espèces"); b1.disabled=vide;
     const b2=el("button",{class:"pbtn bc", onclick:()=>enregistrer({bc:t})}, "Bancontact<small>1 touche</small>"); b2.disabled=vide;
-    const b3=el("button",{class:"pbtn tk", onclick:()=>fenTickets(t)}, `Tickets<small>${fmt(CARTE.ticket)} pièce</small>`); b3.disabled=vide;
+    const b3=el("button",{class:"pbtn cs", onclick:()=>fenCheque(t)}, "Chèque<small>Saveur</small>"); b3.disabled=vide;
     p.append(b1,b2,b3);
   }
   majEntete();
@@ -538,11 +544,11 @@ function enregistrer(pay){
   const ts=Date.now(), j=jourCaisse(ts), total=totalTicket();
   const v={ id: ts.toString(36), t: ts, total,
     lignes: ticket.map(l => ({cle:l.cle, nom:l.nom, label:l.label, pu:l.pu, q:l.q})),
-    esp: r2(pay.esp||0), bc: r2(pay.bc||0), tk: pay.tk||0, recu: r2(pay.recu||0), rendu: r2(pay.rendu||0), annule:false };
+    esp: r2(pay.esp||0), bc: r2(pay.bc||0), cs: r2(pay.cs||0), tk: pay.tk||0, recu: r2(pay.recu||0), rendu: r2(pay.rendu||0), annule:false };
   const liste=ventesDuJour(j); liste.push(v);
   if(!sauverVentes(j, liste)) return;
   const sauvegarde=ticket; ticket=[]; sauverTicket(); fermer(); rendreTicket(); rendreTuiles();
-  const modes=[]; if(v.esp) modes.push("espèces"); if(v.bc) modes.push("Bancontact"); if(v.tk) modes.push(v.tk+" ticket"+(v.tk>1?"s":""));
+  const modes=[]; if(v.esp) modes.push("espèces"); if(v.bc) modes.push("Bancontact"); if(v.cs) modes.push("Chèque Saveur"); if(v.tk) modes.push(v.tk+" ticket"+(v.tk>1?"s":""));
   let msg=`Encaissé ${fmt(total)} · ${modes.join(" + ")}`; if(v.rendu>0 && total>=0) msg+=` · rendre ${fmt(v.rendu)}`;
   toast(msg, "Annuler", () => { const l=ventesDuJour(j); const x=l.find(y => y.id===v.id); if(x){ x.annule=true; sauverVentes(j,l); }
     ticket=sauvegarde; sauverTicket(); rendreTicket(); rendreTuiles(); toast("Vente annulée, ticket rétabli."); });
@@ -573,46 +579,52 @@ function fenEspeces(aPayer, ctx){
     r.innerHTML= recu ? (ok ? `<span>Reçu ${fmt(recu)} · à rendre</span><b>${fmt(recu-aPayer)}</b>` : `<span>Reçu ${fmt(recu)} · manque</span><b>${fmt(aPayer-recu)}</b>`) : "<span>À rendre</span><b>—</b>";
     f.querySelector("#valider").disabled=!ok;
   }
-  f.querySelector("#valider").onclick=() => enregistrer({esp:aPayer, recu, rendu:r2(recu-aPayer), tk:ctx.tk||0});
+  f.querySelector("#valider").onclick=() => enregistrer({esp:aPayer, recu, rendu:r2(recu-aPayer), cs:ctx.cs||0});
 }
 
-// Tickets boissons des chalets partenaires (3 €, sans rendu)
-function fenTickets(total){
-  let n=Math.max(1, Math.floor(total/CARTE.ticket));
-  const f=ouvrir(`<h3>Tickets boissons</h3><div class="etiq">Total du ticket</div><div class="grand">${fmt(total)}</div>
-    <div class="stepper"><button id="moins">−</button><b id="n">${n}</b><button id="plus">+</button></div>
+// Chèque Saveur : valeur du ou des chèques, pas de rendu de monnaie ; le reste se paie en espèces ou par Bancontact
+function fenCheque(total){
+  const f=ouvrir(`<h3>Chèque Saveur</h3><div class="etiq">Total du ticket</div><div class="grand">${fmt(total)}</div>
+    <div class="etiq" style="margin-top:12px">Valeur du ou des chèques</div>
+    <div class="billets" id="billets"></div><div class="pave" id="pave"></div>
     <p class="note" id="info"></p><div class="actions" id="act"></div>`);
-  const maj=() => {
-    f.querySelector("#n").textContent=n;
-    const val=r2(n*CARTE.ticket), reste=r2(total-val);
-    const act=f.querySelector("#act"); act.innerHTML="";
+  let saisie="", montant=0;
+  const zb=f.querySelector("#billets");
+  [total,10,15,20,25,50].map(r2).filter((x,i,a) => a.indexOf(x)===i).forEach(x => zb.appendChild(el("button",{class:"billet", onclick:(e)=>{
+    saisie=""; montant=x; zb.querySelectorAll(".billet").forEach(b=>b.classList.remove("choisi")); e.currentTarget.classList.add("choisi"); maj(); }}, x===total ? "Montant exact" : fmt(x))));
+  const zp=f.querySelector("#pave");
+  ["1","2","3","4","5","6","7","8","9",",","0","⌫"].forEach(t => zp.appendChild(el("button",{onclick:()=>{
+    if(t==="⌫") saisie=saisie.slice(0,-1); else if(t===","){ if(!saisie.includes(",")) saisie+=(saisie?",":"0,"); } else if(saisie.length<7) saisie+=t;
+    montant=parseFloat(saisie.replace(",","."))||0; zb.querySelectorAll(".billet").forEach(b=>b.classList.remove("choisi")); maj(); }}, t)));
+  function maj(){
+    const info=f.querySelector("#info"), act=f.querySelector("#act"); act.innerHTML="";
+    if(!montant){ info.textContent="Touchez la valeur du chèque ou tapez-la."; return; }
+    const reste=r2(total-montant);
     if(reste<=0){
-      f.querySelector("#info").innerHTML=`${n} ticket${n>1?"s":""} = ${fmt(val)}. ${reste<0?`<b>Pas de rendu sur les tickets</b> (${fmt(-reste)} non rendus).`:"Compte juste."}`;
-      act.appendChild(el("button",{class:"ok-btn", onclick:()=>enregistrer({tk:n})}, "Valider"));
+      info.innerHTML = reste<0 ? `Chèque de ${fmt(montant)} : <b>pas de rendu de monnaie</b> (${fmt(-reste)} non rendus).` : "Montant exact.";
+      act.appendChild(el("button",{class:"ok-btn", onclick:()=>enregistrer({cs:montant})}, "Valider"));
     } else {
-      f.querySelector("#info").innerHTML=`${n} ticket${n>1?"s":""} = ${fmt(val)} · <b>reste ${fmt(reste)}</b> à payer :`;
-      act.appendChild(el("button",{class:"pbtn esp", onclick:()=>fenEspeces(reste,{tk:n})}, `Reste en espèces`));
-      act.appendChild(el("button",{class:"pbtn bc", onclick:()=>enregistrer({tk:n, bc:reste})}, `Reste en Bancontact`));
+      info.innerHTML=`Chèque ${fmt(montant)} · <b>reste ${fmt(reste)}</b> à payer :`;
+      act.appendChild(el("button",{class:"pbtn esp", onclick:()=>fenEspeces(reste,{cs:montant})}, "Reste en espèces"));
+      act.appendChild(el("button",{class:"pbtn bc", onclick:()=>enregistrer({cs:montant, bc:reste})}, "Reste en Bancontact"));
     }
-  };
-  f.querySelector("#moins").onclick=() => { if(n>1){ n--; maj(); } };
-  f.querySelector("#plus").onclick=() => { n++; maj(); };
+  }
   maj();
 }
 
 /* ---------- journée ---------- */
 function calculer(liste){
   const ok=liste.filter(v => !v.annule);
-  const s={nb:ok.length, ca:0, caution:0, retour:0, esp:0, bc:0, tk:0, prod:{}};
+  const s={nb:ok.length, ca:0, caution:0, retour:0, esp:0, bc:0, cs:0, ncs:0, tk:0, prod:{}};
   ok.forEach(v => {
-    s.esp+=v.esp; s.bc+=v.bc; s.tk+=v.tk;
+    s.esp+=v.esp; s.bc+=v.bc; s.tk+=(v.tk||0); s.cs+=(v.cs||0); if(v.cs) s.ncs++;
     v.lignes.forEach(l => {
       const m=l.pu*l.q;
       if(l.cle==="caution:u") s.caution+=m; else if(l.cle==="retour:u") s.retour+=-m; else {
         s.ca+=m; const k=l.cle; s.prod[k]=s.prod[k]||{nom:l.nom, label:l.label, q:0, m:0}; s.prod[k].q+=l.q; s.prod[k].m+=m; }
     });
   });
-  s.tkVal=s.tk*CARTE.ticket; s.encaisse=s.esp+s.bc+s.tkVal; s.surplus=r2(s.encaisse-(s.ca+s.caution-s.retour));
+  s.tkVal=s.tk*3; s.encaisse=s.esp+s.bc+s.cs+s.tkVal; s.surplus=r2(s.encaisse-(s.ca+s.caution-s.retour));
   return s;
 }
 function majEntete(){
@@ -633,11 +645,11 @@ function fenJournee(j){
       <div class="kpi"><span>CA (hors caution)</span><b>${fmt(s.ca)}</b><small>${s.nb} ventes · panier ${fmt(s.nb? s.ca/s.nb : 0)}</small></div>
       <div class="kpi"><span>CA cash</span><b>${fmt(s.esp)}</b><small>espèces nettes</small></div>
       <div class="kpi"><span>CA BC</span><b>${fmt(s.bc)}</b><small>Bancontact</small></div>
-      <div class="kpi"><span>Tickets</span><b>${s.tk}</b><small>= ${fmt(s.tkVal)} à se faire rembourser</small></div>
+      <div class="kpi"><span>Chèques Saveur</span><b>${fmt(s.cs)}</b><small>${s.ncs} vente${s.ncs>1?"s":""}</small></div>
       <div class="kpi"><span>Espèces attendues</span><b id="attendu">${fmt(fond+s.esp)}</b><small>fond + espèces</small></div>
       <div class="kpi"><span>Cautions verre</span><b>${fmt(s.caution-s.retour)}</b><small>${fmt(s.caution)} prises · ${fmt(s.retour)} rendues</small></div>
     </div>
-    ${s.surplus>0.001 ? `<p class="note" style="text-align:left">Dont ${fmt(s.surplus)} de tickets non rendus (clients ayant payé plus que le prix en tickets).</p>`:""}
+    ${s.surplus>0.001 ? `<p class="note" style="text-align:left">Dont ${fmt(s.surplus)} d'excédent de chèques non rendu (chèque supérieur au total).</p>`:""}
     <h4>Produits vendus</h4>
     <table class="tab"><thead><tr><th>Produit</th><th>Format</th><th class="n">Qté</th><th class="n">Montant</th></tr></thead><tbody>
       ${prods.map(([k,p]) => `<tr><td>${esc(p.nom)}</td><td>${esc(p.label)}</td><td class="n">${p.q}</td><td class="n">${fmt(p.m)}</td></tr>`).join("") || '<tr><td colspan="4" style="color:#5f584c">Aucune vente.</td></tr>'}
@@ -645,7 +657,7 @@ function fenJournee(j){
     <div class="ligne-outils" style="margin-top:16px">
       <button class="mini" id="csv">Exporter le jour (CSV)</button>
       <button class="mini" id="csv-tout">Exporter toute la saison</button>
-      <button class="mini" id="copier">Copier CA cash / BC</button>
+      <button class="mini" id="copier">Copier CA cash / BC / chèques</button>
       <button class="mini" id="affiche">Affiche QR code</button>
       <span style="flex:1"></span>
       <button class="mini danger" id="effacer">Effacer ce jour</button>
@@ -655,15 +667,15 @@ function fenJournee(j){
   f.querySelector("#csv").onclick=() => exporter([j]);
   f.querySelector("#affiche").onclick=() => { location.hash="#qr"; };
   f.querySelector("#csv-tout").onclick=() => exporter(joursDispo().sort());
-  f.querySelector("#copier").onclick=() => { const t=`${j}\tCA cash\t${r2(s.esp)}\tCA BC\t${r2(s.bc)}\tTickets\t${s.tk}`;
+  f.querySelector("#copier").onclick=() => { const t=`${j}\tCA cash\t${r2(s.esp)}\tCA BC\t${r2(s.bc)}\tChèques Saveur\t${r2(s.cs)}`;
     (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast("Copié : à coller dans le planning."), () => toast(t)); };
   f.querySelector("#effacer").onclick=() => { if(confirm(`Effacer définitivement toutes les ventes du ${jourLisible(j)} ?\nExportez d'abord le CSV si besoin.`)){ store.del(K_VENTES+j); store.del(K_FOND+j); fenJournee(); majEntete(); } };
 }
 function exporter(jours){
-  const L=[["jour","heure","vente","statut","produit","format","quantite","prix_unitaire","montant","especes","bancontact","tickets","recu","rendu"]];
+  const L=[["jour","heure","vente","statut","produit","format","quantite","prix_unitaire","montant","especes","bancontact","cheque_saveur","recu","rendu"]];
   jours.forEach(j => ventesDuJour(j).forEach(v => {
     const h=new Date(v.t).toLocaleTimeString("fr-BE",{hour:"2-digit",minute:"2-digit"});
-    v.lignes.forEach((l,i) => L.push([j,h,v.id,v.annule?"annulee":"ok",l.nom,l.label,l.q,l.pu,r2(l.pu*l.q), i?"":v.esp, i?"":v.bc, i?"":v.tk, i?"":v.recu, i?"":v.rendu]));
+    v.lignes.forEach((l,i) => L.push([j,h,v.id,v.annule?"annulee":"ok",l.nom,l.label,l.q,l.pu,r2(l.pu*l.q), i?"":v.esp, i?"":v.bc, i?"":(v.cs||0), i?"":v.recu, i?"":v.rendu]));
   }));
   const csv="﻿"+L.map(r => r.map(x => { x=String(x).replace(".",","); return /[;"\n]/.test(x) ? '"'+x.replace(/"/g,'""')+'"' : x; }).join(";")).join("\r\n");
   const a=el("a",{href:URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"})), download:`chalet-ruffus-${jours.length===1?jours[0]:"saison"}.csv`});
@@ -671,7 +683,7 @@ function exporter(jours){
 }
 function fenHistorique(){
   const j=jourCaisse(Date.now()), liste=ventesDuJour(j).slice().reverse();
-  const mode=v => [v.esp? (v.esp<0?"rendu ":"")+"esp. "+fmt(Math.abs(v.esp)) : "", v.bc? "BC "+fmt(v.bc):"", v.tk? v.tk+" tk":""].filter(Boolean).join(" + ");
+  const mode=v => [v.esp? (v.esp<0?"rendu ":"")+"esp. "+fmt(Math.abs(v.esp)) : "", v.bc? "BC "+fmt(v.bc):"", v.cs? "Chèque Saveur "+fmt(v.cs):"", v.tk? v.tk+" tk":""].filter(Boolean).join(" + ");
   const f=ouvrir(`<h3>Historique du jour</h3>
     <table class="tab"><thead><tr><th>Heure</th><th>Détail</th><th>Paiement</th><th class="n">Total</th><th></th></tr></thead><tbody>
     ${liste.map(v => `<tr class="${v.annule?"annulee":""}"><td>${new Date(v.t).toLocaleTimeString("fr-BE",{hour:"2-digit",minute:"2-digit"})}</td>

@@ -1,6 +1,6 @@
 // Chalet Ruffus — fonctionnement hors connexion.
 // La page est d'abord demandée au réseau (prix toujours à jour) ; sans réseau, la dernière version gardée sert de secours.
-const CACHE = "chalet-ruffus-v1";
+const CACHE = "chalet-ruffus-v2";
 const BASE = ["./", "index.html", "manifest.webmanifest", "qrcode.min.js", "icon-180.png", "icon-192.png", "icon-512.png",
   "cinzel-latin-500-normal.woff2", "cinzel-latin-600-normal.woff2", "montserrat-latin-300-normal.woff2", "montserrat-latin-400-normal.woff2", "montserrat-latin-500-normal.woff2", "montserrat-latin-600-normal.woff2", "montserrat-latin-700-normal.woff2", "montserrat-latin-400-italic.woff2"];
 
