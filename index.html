@@ -304,7 +304,7 @@ const CARTE = {
     { id:"bulles", nom:"Mets des bulles dans ta vie", court:"Bulles", couleur:"#d4af6a", items:[
       { id:"ruffus-brut",   nom:"Ruffus Brut",         detail:"Vignoble des Agaises · Belgique", prix:{verre:8, bouteille:45}, verre:"Coupe" },
       { id:"ruffus-sauvage",nom:"Ruffus Brut Sauvage", detail:"Vignoble des Agaises · Belgique", prix:{verre:8, bouteille:45}, verre:"Coupe" },
-      { id:"lys",           nom:"Lys",                 detail:"Méthode traditionnelle · Domaine Mercier", prix:{bouteille:25} },
+      { id:"lys",           nom:"Lys",                 detail:"Méthode traditionnelle · Domaine Mercier", prix:{bouteille:30} },
       { id:"cremant-bader", nom:"Crémant d'Alsace",    detail:"Domaine Bader", bio:true, prix:{bouteille:35} },
       { id:"confluence",    nom:"Champagne Confluence",detail:"Les Vallons · Blanc de blancs", prix:{bouteille:55} },
       { id:"drappier-bn",   nom:"Champagne Drappier",  detail:"Brut Nature · Pinot noir zéro dosage", prix:{bouteille:65} },
@@ -312,14 +312,14 @@ const CARTE = {
       { id:"dom-perignon",  nom:"Dom Pérignon",        detail:"Vintage 2018", prix:{bouteille:300} },
     ]},
     { id:"spritz", nom:"Frozen Spritz", court:"Spritz", couleur:"#b48ad6", items:[
-      { id:"spritz-violette", nom:"Spritz Violette",        detail:"La Dandyne & liqueur de violette Jacoulot", prix:8 },
-      { id:"spritz-citron",   nom:"Spritz Citron",          detail:"La Dandyne & liqueur Lemon Jacoulot", prix:8 },
-      { id:"spritz-sureau",   nom:"Spritz Fleur de sureau", detail:"La Dandyne & liqueur de fleur de sureau Jacoulot", prix:8 },
+      { id:"spritz-violette", nom:"Spritz Violette",        detail:"La Dandyne & liqueur de violette Jacoulot", prix:10 },
+      { id:"spritz-citron",   nom:"Spritz Citron",          detail:"La Dandyne & liqueur Lemon Jacoulot", prix:10 },
+      { id:"spritz-sureau",   nom:"Spritz Fleur de sureau", detail:"La Dandyne & liqueur de fleur de sureau Jacoulot", prix:10 },
     ]},
     { id:"blancs", nom:"Vins blancs", court:"Blancs", couleur:"#e8dc9a", items:[
       { id:"chardonnay",  nom:"Chardonnay",       detail:"Domaine de la Provenquière · Pays d'Oc", prix:{verre:5, bouteille:20} },
       { id:"minervois",   nom:"Minervois Espérandieu", detail:"Domaine Cailhol Gautran", bio:true, prix:{verre:6, bouteille:25} },
-      { id:"pouilly-fume",nom:"Pouilly-Fumé",     detail:"Château Favray", prix:{verre:8, bouteille:35} },
+      { id:"pouilly-fume",nom:"Pouilly-Fumé",     region:"Loire", bio:true, detail:"Château Favray", prix:{verre:8, bouteille:35} },
       { id:"petit-chablis",nom:"Petit Chablis",   region:"Bourgogne", detail:"Domaine Christophe & Fils", prix:{bouteille:40} },
       { id:"hcb",         nom:"Hautes-Côtes de Beaune", region:"Bourgogne", detail:"Les Perrières · Domaine d'Ardhuy", prix:{bouteille:50} },
       { id:"condrieu",    nom:"Condrieu lieu-dit L'Aleau", detail:"Graeme & Julie Bott", prix:{bouteille:100} },
@@ -338,7 +338,7 @@ const CARTE = {
       { id:"baileys-coffee",nom:"Bailey's Coffee",      detail:"", prix:8 },
       { id:"baileys-choco", nom:"Bailey's Choco chaud", detail:"by Storme Coffee", prix:8 },
       { id:"amaretto-coffee",nom:"Amaretto Coffee",     detail:"", prix:8 },
-      { id:"tiomeo-choco",  nom:"Tio Meo Choco",        detail:"Rhum Rosemont · Montréal", prix:8, nouveau:true },
+      { id:"tiomeo-choco",  nom:"Tio Méo Choco",        detail:"Chocolat chaud & Tio Méo, liqueur de rhum au chocolat torréfié et à l'espresso · Distillerie de Montréal", prix:8, nouveau:true },
       { id:"cafe",          nom:"Café Grand Cru",       detail:"by Storme Coffee", prix:3 },
       { id:"cappuccino",    nom:"Cappuccino",           detail:"by Storme Coffee", prix:3 },
       { id:"noisette",      nom:"Café noisette",        detail:"by Storme Coffee", prix:3 },
@@ -347,8 +347,8 @@ const CARTE = {
     ]},
     { id:"zero", nom:"Sans alcool", court:"Sans alcool", couleur:"#5fb3a1", items:[
       { id:"divin",      nom:"Sauvignon sans alcool", detail:"Divin", prix:{verre:6, bouteille:25} },
-      { id:"gin-zero",   nom:"Gin Tonic zéro",        detail:"Gin Sober Spirits", prix:8 },
-      { id:"cuba-zero",  nom:"Cuba Libre zéro",       detail:"Rhum Sober Spirits & cola", prix:8 },
+      { id:"gin-zero",   nom:"Gin Tonic zéro",        detail:"Gin Sober Spirits", prix:10 },
+      { id:"cuba-zero",  nom:"Cuba Libre zéro",       detail:"Rhum Sober Spirits & cola", prix:10 },
       { id:"kombucha",   nom:"Mani Kombucha",         detail:"Kafir Lime", prix:6 },
       { id:"coca",       nom:"Coca-Cola",             detail:"", prix:2 },
       { id:"coca-zero",  nom:"Coca-Cola Zéro",        detail:"", prix:2 },
@@ -358,10 +358,8 @@ const CARTE = {
     ]},
     { id:"food", nom:"Côté gourmand", court:"Gourmand", couleur:"#9bb35f", items:[
       { id:"patate",     nom:"La patate au foie gras", detail:"Foie gras Rougié & sel de vin", prix:4 },
-      { id:"jamon",      nom:"Jamón de Bellota",       detail:"50 % Raza Ibérica", prix:15 },
-      { id:"salchichon", nom:"Salchichón Ibérico",     detail:"", prix:7 },
-      { id:"buchettes",  nom:"Bûchettes",              detail:"Nature ou chorizo", prix:10, options:["Nature","Chorizo"] },
-      { id:"assiette-saumon", nom:"Assiette de saumon", detail:"by Olivier Claix", prix:10 },
+      { id:"buchettes",  nom:"Bûchettes",              detail:"Nature ou chorizo · paquet de 20", prix:10, options:["Nature","Chorizo"] },
+      { id:"assiette-saumon", nom:"Assiette de saumon fumé", detail:"by Olivier Claix", prix:10 },
       { id:"tartine",    nom:"Tartine de saumon",      detail:"Pain Quesnoy · saumon Olivier Claix", prix:null },   // prix à compléter
       { id:"saucisson",  nom:"Cornet de saucisson",    detail:"", prix:4, actif:false },                         // à confirmer
     ]},
@@ -369,7 +367,7 @@ const CARTE = {
   // Tuiles de l'onglet « Rapide » de la caisse (identifiant:format — v = verre/coupe, b = bouteille, u = prix unique, o0/o1 = options)
   rapide: ["ruffus-brut:v","ruffus-sauvage:v","ruffus-brut:b","ruffus-sauvage:b","chardonnay:v","minervois:v","pouilly-fume:v","muscat-noel:v",
            "spritz-violette:u","spritz-citron:u","spritz-sureau:u","vin-chaud:u","cafe:u","choco:u","coca:u","coca-zero:u","eau-plate:u","eau-pet:u","brunehaut:u",
-           "patate:u","jamon:u","salchichon:u","assiette-saumon:u"],
+           "patate:u","buchettes:o0","buchettes:o1","assiette-saumon:u"],
   mentions: [
     "<b>Caution verre : {caution} €</b>, rendue au retour du verre.",
     "<b>Paiement</b> : espèces, Bancontact et Chèque Saveur.",
