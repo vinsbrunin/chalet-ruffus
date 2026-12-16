@@ -75,6 +75,8 @@ section.cat .sous{display:block;text-align:center;font-size:11.5px;color:var(--g
 .signature small{display:block;font-family:'Montserrat',sans-serif;font-size:10.5px;letter-spacing:.24em;color:var(--gris);margin-top:4px;text-transform:uppercase}
 .pied li a{color:var(--or-clair);text-decoration:underline;text-underline-offset:2px}
 .btn-facture{display:flex;align-items:center;justify-content:center;gap:10px;margin:24px auto 0;max-width:340px;padding:13px 18px;border:1px solid rgba(212,175,106,.55);border-radius:999px;color:var(--or-clair);text-decoration:none;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.lien-facture{display:inline-block;margin-top:12px;padding:7px 14px;border:1px solid rgba(212,175,106,.45);border-radius:999px;color:var(--gris);font-size:12px;letter-spacing:.04em;text-decoration:none}
+.lien-facture span{color:var(--or-clair);font-weight:600}
 .btn-facture svg{width:18px;height:18px;flex:none;color:var(--or)}
 .btn-facture:active{background:rgba(212,175,106,.12)}
 .liens{margin-top:16px;font-size:12px;display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
@@ -227,6 +229,7 @@ h4{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--or);
     <div class="logo logo-r" role="img" aria-label="Chalet Ruffus"></div>
     <p class="tagline doré">La magie des fêtes commence ici</p>
     <p class="infos" id="infos-carte"></p>
+    <a class="lien-facture" href="facture/">Besoin d'une facture ? <span>Demandez-la ici →</span></a>
   </header>
   <nav class="cats" id="nav-cats" aria-label="Catégories"></nav>
   <div id="sections"></div>
@@ -273,10 +276,10 @@ h4{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--or);
 <div id="vue-qr" hidden>
   <div class="affiche">
     <div class="logo logo-r" role="img" aria-label="Chalet Ruffus"></div>
-    <div class="titre-qr doré">La carte</div>
+    <div class="titre-qr doré" id="qr-titre">La carte</div>
     <div class="cadre-qr" id="qr-zone"></div>
     <div>
-      <div class="scan">Scannez pour découvrir nos bulles</div>
+      <div class="scan" id="qr-scan">Scannez pour découvrir nos bulles</div>
       <div class="url" id="qr-url"></div>
     </div>
     <div class="mag">Brunin-Guillier · 1890</div>
@@ -284,6 +287,8 @@ h4{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--or);
   <p class="qr-avert" id="qr-avert" hidden></p>
   <div class="qr-outils">
     <button onclick="window.print()">Imprimer (A4, à découper)</button>
+    <a href="#qr" id="qr-bascule-carte">Affiche « La carte »</a>
+    <a href="#qr-facture" id="qr-bascule-facture">Affiche « Facture »</a>
     <a href="#caisse">Retour caisse</a>
     <a href="#">Voir la carte</a>
   </div>
@@ -724,8 +729,13 @@ function initCaisse(){
 /* =====================================================================
    3) AFFICHE QR (générée à partir de l'adresse réelle de la page)
    ===================================================================== */
-function construireQR(){
-  const url=CARTE.urlPublique || (location.origin+location.pathname.replace(/index\.html$/,""));
+function construireQR(mode){
+  const facture = mode==="facture";
+  const base=CARTE.urlPublique || (location.origin+location.pathname.replace(/index\.html$/,""));
+  const url = base + (facture ? "facture/" : "");
+  $("#qr-titre").textContent = facture ? "Demande de facture" : "La carte";
+  $("#qr-scan").textContent = facture ? "Scannez pour demander votre facture" : "Scannez pour découvrir nos bulles";
+  $("#qr-bascule-carte").hidden = !facture; $("#qr-bascule-facture").hidden = facture;
   $("#qr-url").textContent=url.replace(/^https?:\/\//,"");
   if(!CARTE.urlPublique && !/^https?:/.test(location.protocol)){ const a=$("#qr-avert"); a.hidden=false; a.textContent="Ouvrez cette page depuis son adresse en ligne (GitHub Pages) : le QR code reprend l'adresse de la page."; }
   const dessiner=() => {
@@ -740,17 +750,17 @@ function construireQR(){
 }
 
 /* =====================================================================
-   ROUTAGE : #caisse = caisse tablette · #qr = affiche · sinon carte client
+   ROUTAGE : #caisse = caisse tablette · #qr = affiche carte · #qr-facture = affiche facture · sinon carte client
    ===================================================================== */
-let caissePrete=false, cartePrete=false, qrPret=false;
+let caissePrete=false, cartePrete=false;
 function router(){
   const h=location.hash;
-  const vue = h==="#caisse" ? "caisse" : h==="#qr" ? "qr" : "carte";
+  const vue = h==="#caisse" ? "caisse" : (h==="#qr" || h==="#qr-facture") ? "qr" : "carte";
   $("#vue-carte").hidden = vue!=="carte"; $("#vue-caisse").hidden = vue!=="caisse"; $("#vue-qr").hidden = vue!=="qr";
   document.title = vue==="caisse" ? "Caisse · Chalet Ruffus" : vue==="qr" ? "QR code · Chalet Ruffus" : "Chalet Ruffus · La carte";
   if(vue==="carte" && !cartePrete){ construireCarte(); cartePrete=true; }
   if(vue==="caisse" && !caissePrete){ initCaisse(); caissePrete=true; }
-  if(vue==="qr" && !qrPret){ construireQR(); qrPret=true; }
+  if(vue==="qr") construireQR(h==="#qr-facture" ? "facture" : "carte");
   if(vue==="carte" && /^#cat-/.test(h)){ const s=document.getElementById(h.slice(1)); if(s) s.scrollIntoView(); }
 }
 window.addEventListener("hashchange", () => { fermer(); router(); });
