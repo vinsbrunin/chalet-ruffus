@@ -220,7 +220,7 @@ input::placeholder,textarea::placeholder{color:#6f685c}
       </fieldset>
 
       <button class="envoyer" type="submit" id="b-envoyer">Envoyer ma demande</button>
-      <p class="aide" id="attente" hidden style="text-align:center;margin-top:10px">Envoi de votre demande et de la photo… quelques secondes.</p>
+      <p class="aide" id="attente" hidden style="text-align:center;margin-top:10px">Envoi de votre demande et de la photo…</p>
       <p class="err" id="err-global" hidden></p>
       <div class="secours" id="secours" hidden>
         <p><b>L'envoi automatique n'a pas abouti.</b> Vos informations sont toujours là.</p>
@@ -254,11 +254,15 @@ input::placeholder,textarea::placeholder{color:#6f685c}
 <script>
 /* =====================================================================
    RÉGLAGES — à modifier ici si besoin.
-   formsubmit : alias FormSubmit de julien@vinsbrunin.com (activé le 16/12/2026)
-   copie      : adresse en copie de chaque demande
-   attente    : délai max d'un envoi avant de proposer « Réessayer » / « Envoyer par e-mail »
+   forminit   : formulaire Forminit (compte julien@vinsbrunin.com) — envoi principal,
+                notification à julien@ avec lien vers la photo
+   formsubmit : alias FormSubmit de julien@vinsbrunin.com — relais si Forminit échoue
+                (photo en pièce jointe, copie à la comptabilité)
+   copie      : adresse en copie (FormSubmit et e-mail de secours)
+   attente    : délai max du relais FormSubmit avant « Réessayer » / « Envoyer par e-mail »
    ===================================================================== */
 const CONFIG = {
+  forminit: "6na35k28463",
   formsubmit: "77de874df368c0fe05bfcc3a7b0f2208",
   destinataire: "julien@vinsbrunin.com",   // pour l'envoi de secours par e-mail
   copie: "comptabilite@vinsbrunin.com",
@@ -583,15 +587,50 @@ form.addEventListener("submit", e => {
                                   "\n\n→ Photo du " + preuve.toLowerCase() + " en pièce jointe.\n\nMerci !");
   recapCourant = `${nomFacture} · ${eur(ttc)} · réponse à ${val("email")}`;
 
-  slots.forEach(s => { s.inp.disabled = !s.fichier; });   // pas de pièce jointe vide
   envoiEnCours = true;
   $("#secours").hidden = true;
   const b = $("#b-envoyer"); b.hidden = false; b.disabled = true; b.textContent = "Envoi en cours…";
   $("#attente").hidden = false;
-  minuterie = setTimeout(echec, CONFIG.attente);
-  HTMLFormElement.prototype.submit.call(form);
-  setTimeout(() => slots.forEach(s => { s.inp.disabled = false; }), 0);
+
+  /* 1. Forminit (réponse immédiate) */
+  envoyerForminit(lignes, fichiers, val("email"), ref).then(ok => {
+    if (!envoiEnCours) return;
+    if (ok) { afficherMerci(ref); return; }
+    /* 2. Relais FormSubmit dans le cadre caché ; 3. sinon secours (voir echec) */
+    slots.forEach(s => { s.inp.disabled = !s.fichier; });   // pas de pièce jointe vide
+    minuterie = setTimeout(echec, CONFIG.attente);
+    HTMLFormElement.prototype.submit.call(form);
+    setTimeout(() => slots.forEach(s => { s.inp.disabled = false; }), 0);
+  });
 });
+
+/* Envoi Forminit : renvoie true si Forminit confirme la réception */
+const CLES = { "N° de TVA": "numeroTVA", "Contrôle du n° de TVA": "controleTVA", "Montant TVAC": "montantTVAC",
+               [`Base HTVA (${CONFIG.tauxTVA} %)`]: "baseHTVA", [`TVA ${CONFIG.tauxTVA} %`]: "montantTVA" };
+const cle = lib => CLES[lib] || lib.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+/g, " ").trim()
+  .split(" ").map((m, i) => i ? m[0].toUpperCase() + m.slice(1) : m.toLowerCase()).join("");
+async function envoyerForminit(lignes, fichiers, email, ref) {
+  if (!CONFIG.forminit) return false;
+  try {
+    const fd = new FormData();
+    fd.append("fi-sender-email", email);
+    lignes.filter(([k]) => !k.startsWith("_") && k !== "email").forEach(([k, v]) => fd.append("fi-text-" + cle(k), v));
+    // Noms de fichiers imprévisibles : le lien de la photo ne se devine pas
+    const hasard = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), o => o.toString(36).padStart(2, "0")).join("");
+    fichiers.forEach((s, i) => {
+      const ext = (s.fichier.name.match(/\.([a-z0-9]{2,5})$/i) || [, s.fichier.type === "application/pdf" ? "pdf" : "jpg"])[1].toLowerCase();
+      fd.append("fi-file-justificatif" + (i + 1), new File([s.fichier], `${ref}-${i + 1}-${hasard()}.${ext}`, { type: s.fichier.type }));
+    });
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 25000);
+    const r = await fetch("https://forminit.com/f/" + CONFIG.forminit, { method: "POST", body: fd, headers: { Accept: "application/json" }, signal: ctl.signal });
+    clearTimeout(t);
+    const j = await r.json().catch(() => ({}));
+    return r.ok && j.success === true;
+  } catch (e) {
+    console.warn("Forminit indisponible, relais FormSubmit", e);
+    return false;
+  }
+}
 })();
 </script>
 </body>

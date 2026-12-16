@@ -12,9 +12,9 @@ Un seul site, trois écrans :
 ## Demande de facture (`facture/index.html`)
 
 - Le client indique ses coordonnées (société + n° de TVA, ou particulier), la date, le montant payé TVA comprise, et joint la photo de son ticket Bancontact ou de son extrait de compte (jusqu'à 3 fichiers, photos allégées automatiquement).
-- **Envoi** : le formulaire est posté en arrière-plan vers **FormSubmit** (formsubmit.co, alias de julien@vinsbrunin.com, activé le 16/12/2026), avec copie à comptabilite@vinsbrunin.com et les photos en pièces jointes.
-- **Confirmation** : quand FormSubmit accepte la demande, il redirige vers `facture/ok.html`, qui prévient la page. Le client ne voit « Demande envoyée » que dans ce cas.
-- **Si FormSubmit échoue** (panne, ou pas de réponse après 30 s) : le client voit « Réessayer » et « Envoyer par e-mail ». Le second bouton ouvre sa messagerie avec la demande déjà rédigée (à comptabilite@, copie julien@) ; il ajoute la photo et envoie. Un nouvel essai garde la même référence, pour repérer un doublon.
+- **Envoi principal : Forminit** (forminit.com, plan gratuit : 250 demandes/mois, 100 Mo de photos ; compte julien@vinsbrunin.com, formulaire `6na35k28463`). Réponse en 1 seconde ; notification à julien@vinsbrunin.com (expéditeur notifications@forminit-mail.com) avec toutes les infos et un lien vers chaque photo (lien public, nom de fichier aléatoire). Les demandes restent aussi dans l'espace Forminit.
+- **Relais : FormSubmit** (alias de julien@, activé le 16/12/2026) si Forminit ne répond pas : mail avec la photo en pièce jointe, copie à comptabilite@. Confirmation par redirection vers `facture/ok.html`.
+- **Secours** si les deux échouent (ou pas de réponse de FormSubmit en 30 s) : « Réessayer » et « Envoyer par e-mail » (messagerie du client, demande rédigée, à comptabilite@ + copie julien@ ; le client joint la photo). Une même demande garde sa référence.
 - La facture est toujours émise par **Par Faim de Vins SRL**, à 21 %. Le mail donne la base HTVA et la TVA, le n° de TVA au format Odoo (BE0123456789), un lien de vérification BCE et la marche à suivre.
 - Réglages : bloc `CONFIG` en haut du script de `facture/index.html` (alias FormSubmit, adresses, délai, dates du marché, taux).
 
