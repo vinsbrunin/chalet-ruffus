@@ -14,7 +14,7 @@ Un seul site, trois écrans :
 - Le client indique ses coordonnées (société + n° de TVA, ou particulier), la date, le montant payé TVA comprise, et joint la photo de son ticket Bancontact ou de son extrait de compte (jusqu'à 3 fichiers, photos allégées automatiquement).
 - **Envoi** : le formulaire est posté en arrière-plan vers **FormSubmit** (formsubmit.co, alias de julien@vinsbrunin.com, activé le 16/12/2026), avec copie à comptabilite@vinsbrunin.com et les photos en pièces jointes.
 - **Confirmation** : quand FormSubmit accepte la demande, il redirige vers `facture/ok.html`, qui prévient la page. Le client ne voit « Demande envoyée » que dans ce cas.
-- **Si FormSubmit échoue** (panne, délai de 100 s dépassé) : le client voit « Réessayer » et « Envoyer par e-mail ». Le second bouton ouvre sa messagerie avec la demande déjà rédigée (à comptabilite@, copie julien@) ; il ajoute la photo et envoie. Un nouvel essai garde la même référence, pour repérer un doublon.
+- **Si FormSubmit échoue** (panne, ou pas de réponse après 30 s) : le client voit « Réessayer » et « Envoyer par e-mail ». Le second bouton ouvre sa messagerie avec la demande déjà rédigée (à comptabilite@, copie julien@) ; il ajoute la photo et envoie. Un nouvel essai garde la même référence, pour repérer un doublon.
 - La facture est toujours émise par **Par Faim de Vins SRL**, à 21 %. Le mail donne la base HTVA et la TVA, le n° de TVA au format Odoo (BE0123456789), un lien de vérification BCE et la marche à suivre.
 - Réglages : bloc `CONFIG` en haut du script de `facture/index.html` (alias FormSubmit, adresses, délai, dates du marché, taux).
 

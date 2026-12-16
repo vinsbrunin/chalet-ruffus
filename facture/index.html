@@ -220,7 +220,7 @@ input::placeholder,textarea::placeholder{color:#6f685c}
       </fieldset>
 
       <button class="envoyer" type="submit" id="b-envoyer">Envoyer ma demande</button>
-      <p class="aide" id="attente" hidden style="text-align:center;margin-top:10px">Envoi de votre demande et de la photo… cela peut prendre jusqu'à une minute.</p>
+      <p class="aide" id="attente" hidden style="text-align:center;margin-top:10px">Envoi de votre demande et de la photo… quelques secondes.</p>
       <p class="err" id="err-global" hidden></p>
       <div class="secours" id="secours" hidden>
         <p><b>L'envoi automatique n'a pas abouti.</b> Vos informations sont toujours là.</p>
@@ -262,7 +262,7 @@ const CONFIG = {
   formsubmit: "77de874df368c0fe05bfcc3a7b0f2208",
   destinataire: "julien@vinsbrunin.com",   // pour l'envoi de secours par e-mail
   copie: "comptabilite@vinsbrunin.com",
-  attente: 100000,
+  attente: 30000,               // au-delà, on propose « Réessayer » / « Envoyer par e-mail » (une confirmation tardive reste acceptée)
   debut: "2026-12-10",          // ouverture du chalet
   fin:   "2027-01-03",          // dernier jour
   tauxTVA: 21,
