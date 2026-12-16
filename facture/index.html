@@ -240,7 +240,7 @@ input::placeholder,textarea::placeholder{color:#6f685c}
    copie        : adresse(s) en copie, séparées par des virgules
    ===================================================================== */
 const CONFIG = {
-  destinataire: "julien@vinsbrunin.com",
+  destinataire: "77de874df368c0fe05bfcc3a7b0f2208",   // alias FormSubmit de julien@vinsbrunin.com (activé le 16/12/2026)
   copie: "comptabilite@vinsbrunin.com",
   debut: "2026-12-10",          // ouverture du chalet
   fin:   "2027-01-03",          // dernier jour
@@ -339,7 +339,7 @@ const zoneInputs = $("#inputs-fichiers"), liste = $("#liste"), depot = $("#depot
 const slots = [];
 for (let i = 1; i <= CONFIG.maxFichiers; i++) {
   const inp = document.createElement("input");
-  inp.type = "file"; inp.id = "f" + i; inp.name = "Justificatif " + i; inp.className = "fichier-input";
+  inp.type = "file"; inp.id = "f" + i; inp.name = "Justificatif\u00a0" + i; inp.className = "fichier-input";
   inp.accept = "image/*,application/pdf"; inp.tabIndex = -1;
   zoneInputs.appendChild(inp);
   const slot = { inp, fichier: null, url: null };
@@ -516,7 +516,8 @@ form.addEventListener("submit", e => {
   lignes.push(["Marche à suivre", "1. Vérifier le paiement (justificatif ↔ caisse du jour) · 2. Encoder le client dans Odoo, société Par Faim de Vins · 3. Facture brouillon à 21 % · 4. Laurent vérifie et envoie"]);
 
   const zone = $("#envoi"); zone.innerHTML = "";
-  lignes.forEach(([k, v]) => { const i = document.createElement("input"); i.type = "hidden"; i.name = k; i.value = v; zone.appendChild(i); });
+  // Espaces insécables dans les libellés : FormSubmit remplace les espaces normales par « _ »
+  lignes.forEach(([k, v]) => { const i = document.createElement("input"); i.type = "hidden"; i.name = k.startsWith("_") ? k : k.replace(/ /g, "\u00a0"); i.value = v; zone.appendChild(i); });
   slots.forEach(s => { s.inp.disabled = !s.fichier; });   // pas de pièce jointe vide
 
   try { sessionStorage.setItem("ruffus-facture", JSON.stringify({ ref, nom: nomFacture, montant: eur(ttc), email: val("email") })); } catch (err) {}
