@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Demande de facture · Chalet Ruffus</title>
+<meta name="description" content="Demandez la facture de vos consommations au Chalet Ruffus, Village de Noël de Tournai.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<style>
+@font-face{font-family:'Cinzel';font-style:normal;font-weight:500;font-display:swap;src:url(../cinzel-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Cinzel';font-style:normal;font-weight:600;font-display:swap;src:url(../cinzel-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Montserrat';font-style:normal;font-weight:400;font-display:swap;src:url(../montserrat-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Montserrat';font-style:normal;font-weight:500;font-display:swap;src:url(../montserrat-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Montserrat';font-style:normal;font-weight:600;font-display:swap;src:url(../montserrat-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Montserrat';font-style:normal;font-weight:700;font-display:swap;src:url(../montserrat-latin-700-normal.woff2) format('woff2')}
+:root{
+  --noir:#000; --nuit:#0c0b09; --carte:#141210; --ligne:rgba(212,175,106,.22);
+  --or:#d4af6a; --or-clair:#f1dca6; --or-fonce:#9a7536; --texte:#f6f1e6; --gris:#a69e8f;
+  --vert:#3f8f5a; --rouge:#b8424f;
+  --degrade-or:linear-gradient(180deg,#fbeec4 0%,#e2c27c 38%,#b88a3e 70%,#f0d797 100%);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--noir);color:var(--texte);font-family:'Montserrat',system-ui,-apple-system,sans-serif;font-weight:400;line-height:1.45}
+button{font-family:inherit;cursor:pointer;touch-action:manipulation}
+[hidden]{display:none !important}
+.doré{background:var(--degrade-or);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+main{max-width:560px;margin:0 auto;padding:0 18px calc(44px + env(safe-area-inset-bottom))}
+.hero{text-align:center;padding:26px 0 0}
+.hero img{width:min(60%,250px);height:auto;display:block;margin:0 auto}
+h1{font-family:'Cinzel',serif;font-weight:600;font-size:27px;letter-spacing:.05em;line-height:1.2;margin-top:18px}
+.sous{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--gris);margin-top:7px}
+.orn{display:block;width:110px;height:1px;margin:14px auto 16px;background:linear-gradient(90deg,transparent,var(--or),transparent)}
+.intro{font-size:14.5px;text-align:center;max-width:460px;margin:0 auto}
+.intro b{color:var(--or-clair);font-weight:600}
+.emetteur{margin:16px auto 0;max-width:460px;border:1px solid var(--ligne);border-radius:12px;padding:11px 14px;font-size:12.5px;color:var(--gris);text-align:center;line-height:1.6}
+.emetteur b{color:var(--texte);font-weight:600}
+
+fieldset{border:1px solid var(--ligne);border-radius:16px;background:var(--carte);padding:18px 16px 4px;margin-top:22px;min-width:0}
+legend{font-family:'Cinzel',serif;font-weight:600;font-size:15.5px;letter-spacing:.07em;color:var(--or-clair);padding:0 8px;margin-left:-6px}
+.champ{margin-bottom:15px}
+.l{display:block;font-size:11.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--or);margin-bottom:6px}
+.l i{font-style:normal;font-weight:400;letter-spacing:.02em;text-transform:none;color:var(--gris)}
+input[type=text],input[type=email],input[type=tel],input[type=date],select,textarea{
+  display:block;width:100%;font:inherit;font-size:16px;color:var(--texte);background:var(--nuit);
+  border:1px solid rgba(212,175,106,.32);border-radius:10px;padding:12px 13px;outline:none;-webkit-appearance:none;appearance:none}
+input[type=date]{min-height:48px;color-scheme:dark}
+textarea{resize:vertical;min-height:84px}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23d4af6a' stroke-width='1.6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:38px}
+input:focus,select:focus,textarea:focus{border-color:var(--or);box-shadow:0 0 0 3px rgba(212,175,106,.18)}
+input::placeholder,textarea::placeholder{color:#6f685c}
+.champ.ko input,.champ.ko select,.champ.ko textarea,.champ.ko .depot{border-color:#e0606e}
+.aide{font-size:12px;color:var(--gris);margin-top:6px;line-height:1.5}
+.err{font-size:12.5px;color:#ff8f9a;margin-top:6px;line-height:1.45}
+.duo{display:grid;grid-template-columns:minmax(100px,128px) 1fr;gap:10px}
+.prix{position:relative}
+.prix input{padding-right:38px;font-variant-numeric:tabular-nums}
+.prix::after{content:"€";position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--or);font-weight:600;pointer-events:none}
+.calc{font-size:12.5px;color:var(--gris);margin-top:6px;font-variant-numeric:tabular-nums}
+.calc b{color:var(--or-clair);font-weight:600}
+
+.choix{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.choix button{font-size:13px;font-weight:600;letter-spacing:.02em;line-height:1.25;padding:12px 8px;border-radius:10px;
+  border:1px solid rgba(212,175,106,.42);background:transparent;color:var(--or-clair);transition:background .15s,color .15s}
+.choix button[aria-pressed="true"]{background:var(--or);border-color:var(--or);color:#000}
+.choix.haut{margin-bottom:16px}
+
+.fichier-input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+.depot{display:flex;align-items:center;gap:14px;border:1.5px dashed rgba(212,175,106,.55);border-radius:12px;padding:15px 14px;cursor:pointer;background:rgba(212,175,106,.04)}
+.depot:active{background:rgba(212,175,106,.1)}
+.depot svg{flex:none;width:34px;height:34px;color:var(--or)}
+.depot span{display:block;font-weight:600;font-size:14px;color:var(--or-clair)}
+.depot small{display:block;font-size:12px;color:var(--gris);margin-top:2px}
+.fichiers{list-style:none;display:grid;gap:8px;margin-bottom:10px}
+.fichiers:empty{display:none}
+.fichiers li{display:flex;align-items:center;gap:12px;border:1px solid var(--ligne);border-radius:12px;padding:8px 10px;background:var(--nuit)}
+.vignette{flex:none;width:54px;height:54px;border-radius:8px;object-fit:cover;background:#26221d;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--or);letter-spacing:.06em}
+.fichiers .nomf{flex:1;min-width:0;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fichiers .nomf small{display:block;color:var(--gris);font-size:11.5px}
+.fichiers button{flex:none;border:none;background:none;color:var(--gris);font-size:12.5px;text-decoration:underline;padding:6px}
+
+.envoyer{display:block;width:100%;margin-top:24px;padding:16px;border:none;border-radius:12px;background:var(--degrade-or);color:#000;
+  font-weight:700;font-size:15px;letter-spacing:.12em;text-transform:uppercase}
+.envoyer:disabled{opacity:.6;cursor:wait}
+#err-global{text-align:center;margin-top:12px}
+.note{font-size:11.5px;color:var(--gris);text-align:center;margin-top:18px;line-height:1.65}
+.retour{display:block;width:max-content;margin:26px auto 0;color:var(--or);font-size:13px;text-decoration:none;letter-spacing:.04em}
+.pot{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
+
+.merci{text-align:center;border:1px solid var(--ligne);border-radius:16px;background:var(--carte);padding:28px 20px;margin-top:6px}
+.merci .ok{width:54px;height:54px;border-radius:50%;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;background:rgba(63,143,90,.18);border:1px solid rgba(63,143,90,.6)}
+.merci .ok svg{width:26px;height:26px;color:#7fd39b}
+.merci h2{font-family:'Cinzel',serif;font-weight:600;font-size:21px;letter-spacing:.05em;color:var(--or-clair)}
+.merci p{font-size:14px;margin-top:10px}
+.merci .ref{display:inline-block;margin-top:14px;font-weight:700;letter-spacing:.1em;color:var(--or-clair);border:1px solid rgba(212,175,106,.45);border-radius:999px;padding:7px 14px;font-variant-numeric:tabular-nums}
+.merci .recap{font-size:12.5px;color:var(--gris);margin-top:14px;line-height:1.6}
+</style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <a href="../" aria-label="Retour à la carte du Chalet Ruffus"><img src="../img/logo-ruffus.webp" alt="Chalet Ruffus" width="900" height="339"></a>
+    <h1 class="doré">Demande de facture</h1>
+    <p class="sous">Vos consommations au Chalet Ruffus</p>
+    <span class="orn"></span>
+  </header>
+
+  <!-- ============ FORMULAIRE ============ -->
+  <section id="vue-form">
+    <p class="intro">Vous avez réglé par <b>Bancontact</b>&nbsp;? Complétez ce formulaire et joignez la <b>photo de votre ticket Bancontact</b> ou de votre <b>extrait de compte</b>. Votre facture vous est envoyée après vérification.</p>
+    <p class="emetteur">Facture émise par <b>Par Faim de Vins SRL</b>, exploitant du Chalet Ruffus<br>TVA BE&nbsp;0860.966.456 · montants TVA 21&nbsp;% comprise</p>
+
+    <form id="f" method="POST" enctype="multipart/form-data" novalidate>
+      <!-- Les champs envoyés par e-mail sont créés au moment de l'envoi (voir script). -->
+      <div id="envoi"></div>
+      <div class="pot" aria-hidden="true"><label>Ne pas remplir <input type="text" name="_honey" tabindex="-1" autocomplete="off"></label></div>
+
+      <fieldset>
+        <legend>Facture au nom de</legend>
+        <div class="choix haut" role="group" aria-label="Type de client" id="choix-type">
+          <button type="button" data-v="societe" aria-pressed="true">Société / indépendant</button>
+          <button type="button" data-v="particulier" aria-pressed="false">Particulier</button>
+        </div>
+
+        <div class="champ" data-k="societe" data-pour="societe">
+          <label class="l" for="societe">Nom de la société *</label>
+          <input type="text" id="societe" autocomplete="organization" maxlength="120">
+        </div>
+        <div class="champ" data-k="tva" data-pour="societe">
+          <label class="l" for="tva">N° de TVA ou d'entreprise <span id="tva-etoile">*</span></label>
+          <input type="text" id="tva" placeholder="BE0123456789" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="24">
+        </div>
+        <div class="champ" data-k="attention" data-pour="societe">
+          <label class="l" for="attention">À l'attention de <i>(facultatif)</i></label>
+          <input type="text" id="attention" autocomplete="name" maxlength="120">
+        </div>
+        <div class="champ" data-k="nom" data-pour="particulier" hidden>
+          <label class="l" for="nom">Nom et prénom *</label>
+          <input type="text" id="nom" autocomplete="name" maxlength="120">
+        </div>
+
+        <div class="champ" data-k="rue">
+          <label class="l" for="rue">Rue et numéro *</label>
+          <input type="text" id="rue" autocomplete="address-line1" maxlength="160">
+        </div>
+        <div class="duo">
+          <div class="champ" data-k="cp">
+            <label class="l" for="cp">Code postal *</label>
+            <input type="text" id="cp" autocomplete="postal-code" maxlength="12">
+          </div>
+          <div class="champ" data-k="ville">
+            <label class="l" for="ville">Localité *</label>
+            <input type="text" id="ville" autocomplete="address-level2" maxlength="80">
+          </div>
+        </div>
+        <div class="champ" data-k="pays">
+          <label class="l" for="pays">Pays *</label>
+          <select id="pays" autocomplete="country-name">
+            <option>Belgique</option><option>France</option><option>Pays-Bas</option><option>Luxembourg</option><option>Allemagne</option><option>Autre pays</option>
+          </select>
+        </div>
+        <div class="champ" data-k="email">
+          <label class="l" for="email">E-mail *</label>
+          <input type="email" id="email" autocomplete="email" inputmode="email" spellcheck="false" maxlength="120">
+          <p class="aide">Pour vous envoyer la facture ou vous contacter si besoin.</p>
+        </div>
+        <div class="champ" data-k="tel">
+          <label class="l" for="tel">Téléphone <i>(facultatif)</i></label>
+          <input type="tel" id="tel" autocomplete="tel" maxlength="30">
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Votre consommation</legend>
+        <div class="duo">
+          <div class="champ" data-k="montant">
+            <label class="l" for="montant">Montant *</label>
+            <div class="prix"><input type="text" id="montant" inputmode="decimal" placeholder="0,00" autocomplete="off" maxlength="10"></div>
+          </div>
+          <div class="champ" data-k="date">
+            <label class="l" for="date">Date *</label>
+            <input type="date" id="date">
+          </div>
+        </div>
+        <p class="calc" id="calc" style="margin:-8px 0 15px">Montant payé, TVA comprise.</p>
+
+        <div class="champ" data-k="preuve">
+          <span class="l">Justificatif *</span>
+          <div class="choix" role="group" aria-label="Type de justificatif" id="choix-preuve">
+            <button type="button" data-v="Ticket Bancontact" aria-pressed="true">Ticket Bancontact</button>
+            <button type="button" data-v="Extrait de compte" aria-pressed="false">Extrait de compte</button>
+          </div>
+        </div>
+
+        <div class="champ" data-k="fichiers">
+          <span class="l">Photo du justificatif *</span>
+          <ul class="fichiers" id="liste"></ul>
+          <div id="inputs-fichiers"></div>
+          <label class="depot" id="depot" for="f1">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.8l1.4-2h6.6l1.4 2h1.8A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="12.8" r="3.8"/></svg>
+            <div><span id="depot-titre">Prendre une photo ou choisir un fichier</span><small>Photo ou PDF · jusqu'à 3 justificatifs</small></div>
+          </label>
+          <p class="aide">Sur un extrait de compte, vous pouvez masquer les autres opérations.</p>
+        </div>
+
+        <div class="champ" data-k="remarque">
+          <label class="l" for="remarque">Remarque <i>(facultatif)</i></label>
+          <textarea id="remarque" maxlength="600" placeholder="Plusieurs paiements, référence de commande, précisions…"></textarea>
+        </div>
+      </fieldset>
+
+      <button class="envoyer" type="submit" id="b-envoyer">Envoyer ma demande</button>
+      <p class="err" id="err-global" hidden></p>
+      <p class="note">Vos données servent uniquement à établir votre facture.<br>Par Faim de Vins SRL · Place du Becquerelle 5 · 7500 Tournai</p>
+    </form>
+  </section>
+
+  <!-- ============ CONFIRMATION ============ -->
+  <section id="vue-merci" hidden>
+    <div class="merci">
+      <div class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h2>Demande envoyée</h2>
+      <p>Merci&nbsp;! Nous vérifions votre paiement puis nous vous envoyons votre facture.</p>
+      <span class="ref" id="merci-ref"></span>
+      <p class="recap" id="merci-recap"></p>
+    </div>
+  </section>
+
+  <a class="retour" href="../">← Retour à la carte</a>
+</main>
+
+<script>
+/* =====================================================================
+   RÉGLAGES — à modifier ici si besoin.
+   destinataire : adresse (ou alias FormSubmit) qui reçoit les demandes
+   copie        : adresse(s) en copie, séparées par des virgules
+   ===================================================================== */
+const CONFIG = {
+  destinataire: "julien@vinsbrunin.com",
+  copie: "comptabilite@vinsbrunin.com",
+  debut: "2026-12-10",          // ouverture du chalet
+  fin:   "2027-01-03",          // dernier jour
+  tauxTVA: 21,
+  maxFichiers: 3,
+  maxTotal: 9.5 * 1024 * 1024,  // FormSubmit accepte 10 Mo de pièces jointes par envoi
+  libelleFacture: "Consommations Chalet Ruffus – Marché de Noël de Tournai",
+};
+</script>
+
+<script>
+(() => {
+"use strict";
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const r2 = n => Math.round(n * 100) / 100;
+const eur = n => r2(n).toFixed(2).replace(".", ",") + " €";
+const iso = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const dateFR = s => s.split("-").reverse().join("/");
+const taille = o => o < 1024 * 1024 ? Math.max(1, Math.round(o / 1024)) + " Ko" : (o / 1048576).toFixed(1).replace(".", ",") + " Mo";
+
+/* ---------- Confirmation après envoi (FormSubmit renvoie ici avec ?merci=…) ---------- */
+const params = new URLSearchParams(location.search);
+const refRetour = (params.get("merci") || "").replace(/[^A-Z0-9-]/gi, "").slice(0, 24);
+if (refRetour) {
+  $("#vue-form").hidden = true;
+  $("#vue-merci").hidden = false;
+  $("#merci-ref").textContent = "Référence " + refRetour;
+  try {
+    const r = JSON.parse(sessionStorage.getItem("ruffus-facture") || "null");
+    if (r && r.ref === refRetour) $("#merci-recap").textContent = `${r.nom} · ${r.montant} · facture envoyée à ${r.email}`;
+  } catch (e) {}
+  return;
+}
+
+/* ---------- Choix (société / particulier, type de justificatif) ---------- */
+let type = "societe", preuve = "Ticket Bancontact";
+function choix(id, rappel) {
+  $$(`#${id} button`).forEach(b => b.addEventListener("click", () => {
+    $$(`#${id} button`).forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+    rappel(b.dataset.v);
+  }));
+}
+choix("choix-type", v => {
+  type = v;
+  $$("[data-pour]").forEach(c => { c.hidden = c.dataset.pour !== v; c.classList.remove("ko"); retirerErreur(c); });
+});
+choix("choix-preuve", v => { preuve = v; });
+
+/* ---------- Date : du jour d'ouverture à aujourd'hui ---------- */
+const aujourdhui = iso(new Date());
+const dMax = aujourdhui < CONFIG.fin ? aujourdhui : CONFIG.fin;
+const inDate = $("#date");
+inDate.min = CONFIG.debut;
+inDate.max = dMax < CONFIG.debut ? CONFIG.debut : dMax;
+if (aujourdhui >= CONFIG.debut && aujourdhui <= CONFIG.fin) inDate.value = aujourdhui;
+
+/* ---------- Montant et détail TVA ---------- */
+function lireMontant() {
+  const s = $("#montant").value.replace(/\s|€/g, "").replace(",", ".");
+  if (!/^\d+(\.\d{1,2})?$/.test(s)) return NaN;
+  return parseFloat(s);
+}
+function detailTVA(ttc) {
+  const htva = r2(ttc / (1 + CONFIG.tauxTVA / 100));
+  return { htva, tva: r2(ttc - htva) };
+}
+$("#montant").addEventListener("input", () => {
+  const m = lireMontant();
+  if (m > 0) { const d = detailTVA(m); $("#calc").innerHTML = `Soit <b>${eur(d.htva)}</b> HTVA + <b>${eur(d.tva)}</b> de TVA (${CONFIG.tauxTVA} %).`; }
+  else $("#calc").textContent = "Montant payé, TVA comprise.";
+});
+
+/* ---------- N° de TVA ---------- */
+const PREFIXE = { "Belgique": "BE", "France": "FR", "Pays-Bas": "NL", "Luxembourg": "LU", "Allemagne": "DE" };
+function normaliserTVA(brut, pays) {
+  let s = brut.toUpperCase().replace(/[^0-9A-Z]/g, "");
+  if (/^\d/.test(s) && PREFIXE[pays]) s = PREFIXE[pays] + s;
+  if (/^BE\d{9}$/.test(s)) s = "BE0" + s.slice(2);          // ancien format à 9 chiffres
+  return s;
+}
+function controlerTVA(s) {          // → "ok" (clé de contrôle vérifiée), "format" (format plausible), "" (invalide)
+  let m;
+  if (s.startsWith("BE")) { m = s.match(/^BE([01]\d{9})$/); if (!m) return ""; return 97 - (parseInt(m[1].slice(0, 8), 10) % 97) === parseInt(m[1].slice(8), 10) ? "ok" : ""; }
+  if (s.startsWith("FR")) { m = s.match(/^FR([0-9A-Z]{2})(\d{9})$/); if (!m) return ""; if (/^\d\d$/.test(m[1])) return parseInt(m[1], 10) === (12 + 3 * (parseInt(m[2], 10) % 97)) % 97 ? "ok" : ""; return "format"; }
+  if (s.startsWith("NL")) return /^NL\d{9}B\d{2}$/.test(s) ? "format" : "";
+  if (s.startsWith("LU")) return /^LU\d{8}$/.test(s) ? "format" : "";
+  if (s.startsWith("DE")) return /^DE\d{9}$/.test(s) ? "format" : "";
+  return /^[A-Z]{2}[0-9A-Z]{6,14}$/.test(s) ? "format" : "";
+}
+const tvaObligatoire = () => type === "societe" && $("#pays").value !== "Autre pays";
+$("#pays").addEventListener("change", () => { $("#tva-etoile").hidden = !tvaObligatoire(); });
+
+/* ---------- Justificatifs : jusqu'à 3 fichiers, photos allégées avant l'envoi ---------- */
+const zoneInputs = $("#inputs-fichiers"), liste = $("#liste"), depot = $("#depot");
+const slots = [];
+for (let i = 1; i <= CONFIG.maxFichiers; i++) {
+  const inp = document.createElement("input");
+  inp.type = "file"; inp.id = "f" + i; inp.name = "Justificatif " + i; inp.className = "fichier-input";
+  inp.accept = "image/*,application/pdf"; inp.tabIndex = -1;
+  zoneInputs.appendChild(inp);
+  const slot = { inp, fichier: null, url: null };
+  slots.push(slot);
+  inp.addEventListener("change", () => choisirFichier(slot));
+}
+function majDepot() {
+  const libre = slots.find(s => !s.fichier);
+  depot.hidden = !libre;
+  if (libre) depot.htmlFor = libre.inp.id;
+  $("#depot-titre").textContent = slots.some(s => s.fichier) ? "Ajouter un autre justificatif" : "Prendre une photo ou choisir un fichier";
+}
+depot.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); const l = slots.find(s => !s.fichier); if (l) l.inp.click(); } });
+depot.tabIndex = 0;
+
+async function alleger(f) {
+  const estImage = /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif)$/i.test(f.name);
+  if (!estImage || /gif|svg/.test(f.type)) return f;
+  if (f.size < 800 * 1024 && /jpe?g/.test(f.type)) return f;
+  try {
+    const url = URL.createObjectURL(f);
+    const img = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = url; });
+    const max = 2000, r = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const w = Math.round(img.naturalWidth * r), h = Math.round(img.naturalHeight * r);
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    const ctx = c.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h); ctx.drawImage(img, 0, 0, w, h);
+    URL.revokeObjectURL(url);
+    const blob = await new Promise(ok => c.toBlob(ok, "image/jpeg", 0.82));
+    if (!blob || blob.size >= f.size) return f;
+    return new File([blob], (f.name.replace(/\.[^.]+$/, "") || "justificatif") + ".jpg", { type: "image/jpeg", lastModified: Date.now() });
+  } catch (e) { return f; }
+}
+
+async function choisirFichier(slot) {
+  const brut = slot.inp.files && slot.inp.files[0];
+  retirerErreur(champ("fichiers"));
+  if (!brut) return;
+  if (!/^image\//.test(brut.type) && brut.type !== "application/pdf" && !/\.(jpe?g|png|webp|heic|heif|pdf)$/i.test(brut.name)) {
+    slot.inp.value = ""; erreur(champ("fichiers"), "Envoyez une photo ou un PDF."); return;
+  }
+  $("#depot-titre").textContent = "Préparation de la photo…";
+  let f = await alleger(brut);
+  if (f !== brut) {
+    try { const dt = new DataTransfer(); dt.items.add(f); slot.inp.files = dt.files; }
+    catch (e) { f = brut; }        // navigateur ancien : on envoie l'original
+  }
+  slot.fichier = f;
+  if (slot.url) URL.revokeObjectURL(slot.url);
+  slot.url = /^image\/(jpeg|png|webp|gif)/.test(f.type) ? URL.createObjectURL(f) : null;
+  afficherFichiers();
+}
+function afficherFichiers() {
+  liste.innerHTML = "";
+  slots.filter(s => s.fichier).forEach(s => {
+    const li = document.createElement("li");
+    const v = s.url ? Object.assign(document.createElement("img"), { src: s.url, alt: "" }) : Object.assign(document.createElement("div"), { textContent: /pdf/i.test(s.fichier.type + s.fichier.name) ? "PDF" : "PHOTO" });
+    v.className = "vignette";
+    const n = document.createElement("div"); n.className = "nomf";
+    n.textContent = s.fichier.name;
+    const sm = document.createElement("small"); sm.textContent = taille(s.fichier.size); n.appendChild(sm);
+    const b = document.createElement("button"); b.type = "button"; b.textContent = "Retirer";
+    b.addEventListener("click", () => { s.inp.value = ""; s.fichier = null; if (s.url) URL.revokeObjectURL(s.url); s.url = null; afficherFichiers(); });
+    li.append(v, n, b); liste.appendChild(li);
+  });
+  majDepot();
+}
+majDepot();
+
+/* ---------- Erreurs ---------- */
+const champ = k => document.querySelector(`.champ[data-k="${k}"]`);
+function erreur(c, msg) {
+  c.classList.add("ko");
+  let p = c.querySelector(".err");
+  if (!p) { p = document.createElement("p"); p.className = "err"; c.appendChild(p); }
+  p.textContent = msg;
+}
+function retirerErreur(c) { if (!c) return; c.classList.remove("ko"); const p = c.querySelector(".err"); if (p) p.remove(); }
+$$(".champ input, .champ select, .champ textarea").forEach(e => e.addEventListener("input", () => {
+  retirerErreur(e.closest(".champ"));
+  if (!document.querySelector(".champ.ko")) $("#err-global").hidden = true;
+}));
+
+/* ---------- Envoi ---------- */
+const form = $("#f");
+form.action = "https://formsubmit.co/" + CONFIG.destinataire;
+const val = id => $("#" + id).value.trim();
+
+form.addEventListener("submit", e => {
+  e.preventDefault();
+  $("#err-global").hidden = true;
+  $$(".champ.ko").forEach(retirerErreur);
+  const ko = [];
+  const exiger = (k, cond, msg) => { if (!cond) { erreur(champ(k), msg); ko.push(k); } };
+
+  let tva = "", ctrl = "";
+  if (type === "societe") {
+    exiger("societe", val("societe"), "Indiquez le nom de la société.");
+    if (val("tva")) {
+      tva = normaliserTVA(val("tva"), $("#pays").value);
+      ctrl = controlerTVA(tva);
+      exiger("tva", ctrl, tva.startsWith("BE") ? "Ce numéro belge n'est pas valide (BE suivi de 10 chiffres, par ex. BE0123456789)." : "Ce numéro de TVA ne semble pas valide.");
+    } else exiger("tva", !tvaObligatoire(), "Indiquez le numéro de TVA (ou d'entreprise).");
+  } else {
+    exiger("nom", val("nom"), "Indiquez votre nom et prénom.");
+  }
+  exiger("rue", val("rue"), "Indiquez la rue et le numéro.");
+  exiger("cp", val("cp"), "Code postal manquant.");
+  exiger("ville", val("ville"), "Localité manquante.");
+  exiger("email", /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val("email")), "Adresse e-mail invalide.");
+  const ttc = lireMontant();
+  exiger("montant", ttc > 0 && ttc < 10000, "Indiquez le montant payé (par ex. 24,50).");
+  const d = inDate.value;
+  exiger("date", d && d >= CONFIG.debut && d <= CONFIG.fin && d <= aujourdhui, "Choisissez une date entre le 10 décembre et le 3 janvier (au plus tard aujourd'hui).");
+  const fichiers = slots.filter(s => s.fichier);
+  exiger("fichiers", fichiers.length > 0, "Ajoutez la photo de votre ticket Bancontact ou de votre extrait de compte.");
+  const total = fichiers.reduce((t, s) => t + s.fichier.size, 0);
+  if (fichiers.length && total > CONFIG.maxTotal) { erreur(champ("fichiers"), "Les fichiers sont trop lourds (10 Mo au total maximum). Retirez-en un ou envoyez une photo plus légère."); ko.push("fichiers"); }
+
+  if (ko.length) {
+    const premier = champ(ko[0]);
+    premier.scrollIntoView({ behavior: "smooth", block: "center" });
+    const champSaisie = premier.querySelector("input:not([type=file]),select,textarea");
+    if (champSaisie) setTimeout(() => champSaisie.focus({ preventScroll: true }), 350);
+    $("#err-global").textContent = "Vérifiez les champs signalés en rouge.";
+    $("#err-global").hidden = false;
+    return;
+  }
+
+  /* Référence de la demande */
+  const n = new Date(), alpha = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const ref = "RUF-" + String(n.getFullYear()).slice(2) + String(n.getMonth() + 1).padStart(2, "0") + String(n.getDate()).padStart(2, "0") + "-" +
+              Array.from({ length: 4 }, () => alpha[Math.floor(Math.random() * alpha.length)]).join("");
+  const nomFacture = type === "societe" ? val("societe") : val("nom");
+  const { htva, tva: montantTVA } = detailTVA(ttc);
+  const pays = $("#pays").value;
+  const be = tva.startsWith("BE");
+  const verif = be ? "https://kbopub.economie.fgov.be/kbopub/toonondernemingps.html?lang=fr&ondernemingsnummer=" + tva.slice(2)
+                   : tva ? "https://ec.europa.eu/taxation_customs/vies/#/vat-validation" : "";
+
+  /* Champs de l'e-mail, dans l'ordre d'encodage Odoo */
+  const lignes = [
+    ["_subject", `Demande de facture Chalet Ruffus · ${nomFacture} · ${eur(ttc)} · ${ref}`],
+    ["_template", "table"],
+    ["_captcha", "false"],
+    ["_cc", CONFIG.copie],
+    ["_next", location.origin + location.pathname + "?merci=" + ref],
+    ["Référence", ref],
+    ["Société émettrice", "Par Faim de Vins SRL (pas Les Vins Brunin-Guillier)"],
+    ["Facture au nom de", nomFacture],
+    ["Type de client", type === "societe" ? "Société / indépendant" : "Particulier"],
+  ];
+  if (type === "societe") {
+    lignes.push(["N° de TVA", tva || "—"]);
+    lignes.push(["Contrôle du n° de TVA", !tva ? "—" : ctrl === "ok" ? "Clé de contrôle valide" : "Format plausible, à vérifier"]);
+    lignes.push(["À l'attention de", val("attention") || "—"]);
+  }
+  lignes.push(
+    ["Rue", val("rue")],
+    ["Code postal", val("cp")],
+    ["Localité", val("ville")],
+    ["Pays", pays],
+    ["email", val("email")],
+    ["Téléphone", val("tel") || "—"],
+    ["Date de consommation", dateFR(d)],
+    ["Montant TVAC", eur(ttc)],
+    [`Base HTVA (${CONFIG.tauxTVA} %)`, eur(htva)],
+    [`TVA ${CONFIG.tauxTVA} %`, eur(montantTVA)],
+    ["Libellé de la ligne", CONFIG.libelleFacture],
+    ["Justificatif", `${preuve} · ${fichiers.length} fichier${fichiers.length > 1 ? "s" : ""} joint${fichiers.length > 1 ? "s" : ""}`],
+    ["Remarque", val("remarque") || "—"],
+    ["Envoi de la facture", type === "societe" && be ? "Peppol (société belge, obligatoire depuis le 01/01/2026)" : "PDF par e-mail"],
+  );
+  if (verif) lignes.push(["Vérifier l'entreprise", verif]);
+  lignes.push(["Marche à suivre", "1. Vérifier le paiement (justificatif ↔ caisse du jour) · 2. Encoder le client dans Odoo, société Par Faim de Vins · 3. Facture brouillon à 21 % · 4. Laurent vérifie et envoie"]);
+
+  const zone = $("#envoi"); zone.innerHTML = "";
+  lignes.forEach(([k, v]) => { const i = document.createElement("input"); i.type = "hidden"; i.name = k; i.value = v; zone.appendChild(i); });
+  slots.forEach(s => { s.inp.disabled = !s.fichier; });   // pas de pièce jointe vide
+
+  try { sessionStorage.setItem("ruffus-facture", JSON.stringify({ ref, nom: nomFacture, montant: eur(ttc), email: val("email") })); } catch (err) {}
+  const b = $("#b-envoyer"); b.disabled = true; b.textContent = "Envoi en cours…";
+  HTMLFormElement.prototype.submit.call(form);
+});
+
+/* Retour arrière depuis la page de FormSubmit : on réactive le formulaire */
+window.addEventListener("pageshow", () => {
+  slots.forEach(s => { s.inp.disabled = false; });
+  const b = $("#b-envoyer"); b.disabled = false; b.textContent = "Envoyer ma demande";
+});
+})();
+</script>
+</body>
+</html>

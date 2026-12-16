@@ -7,6 +7,15 @@ Un seul site, trois écrans :
 | `…/chalet-ruffus/` | Clients | La carte, ouverte en scannant le QR code |
 | `…/chalet-ruffus/#caisse` | Vendeurs | La caisse sur la tablette du chalet |
 | `…/chalet-ruffus/#qr` | Toi | L'affiche avec le QR code, à imprimer |
+| `…/chalet-ruffus/facture/` | Clients | Demande de facture (lien en bas de la carte) |
+
+## Demande de facture (`facture/index.html`)
+
+- Le client indique ses coordonnées (société + n° de TVA, ou particulier), la date, le montant payé TVA comprise, et joint la photo de son ticket Bancontact ou de son extrait de compte (jusqu'à 3 fichiers, photos allégées automatiquement).
+- La demande part par e-mail via **FormSubmit** (formsubmit.co, gratuit, sans compte) vers `julien@vinsbrunin.com`, avec copie à `comptabilite@vinsbrunin.com`. Les photos arrivent en pièces jointes (10 Mo maximum par envoi). FormSubmit ne garde pas les fichiers.
+- La facture est toujours émise par **Par Faim de Vins SRL**, à 21 %. Le mail donne la base HTVA et la TVA, le n° de TVA au format Odoo (BE0123456789) et un lien de vérification BCE.
+- Réglages (adresses, dates du marché, taux) : bloc `CONFIG` en haut du script de `facture/index.html`.
+- Première utilisation d'une nouvelle adresse : FormSubmit envoie un e-mail d'activation qu'il faut confirmer une fois.
 
 ## 1. Mise en ligne sur GitHub Pages (environ 10 minutes)
 
