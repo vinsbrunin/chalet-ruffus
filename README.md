@@ -12,10 +12,11 @@ Un seul site, trois écrans :
 ## Demande de facture (`facture/index.html`)
 
 - Le client indique ses coordonnées (société + n° de TVA, ou particulier), la date, le montant payé TVA comprise, et joint la photo de son ticket Bancontact ou de son extrait de compte (jusqu'à 3 fichiers, photos allégées automatiquement).
-- La demande part par e-mail via **FormSubmit** (formsubmit.co, gratuit, sans compte) vers `julien@vinsbrunin.com`, avec copie à `comptabilite@vinsbrunin.com`. Les photos arrivent en pièces jointes (10 Mo maximum par envoi). FormSubmit ne garde pas les fichiers.
-- La facture est toujours émise par **Par Faim de Vins SRL**, à 21 %. Le mail donne la base HTVA et la TVA, le n° de TVA au format Odoo (BE0123456789) et un lien de vérification BCE.
-- Réglages (adresses, dates du marché, taux) : bloc `CONFIG` en haut du script de `facture/index.html`.
-- Formulaire activé le 16/12/2026. Dans `CONFIG`, `destinataire` contient l'alias FormSubmit de julien@vinsbrunin.com (pour ne pas exposer l'adresse). Une nouvelle adresse demanderait une nouvelle activation (e-mail de confirmation à valider une fois).
+- **Envoi** : le formulaire est posté en arrière-plan vers **FormSubmit** (formsubmit.co, alias de julien@vinsbrunin.com, activé le 16/12/2026), avec copie à comptabilite@vinsbrunin.com et les photos en pièces jointes.
+- **Confirmation** : quand FormSubmit accepte la demande, il redirige vers `facture/ok.html`, qui prévient la page. Le client ne voit « Demande envoyée » que dans ce cas.
+- **Si FormSubmit échoue** (panne, délai de 100 s dépassé) : le client voit « Réessayer » et « Envoyer par e-mail ». Le second bouton ouvre sa messagerie avec la demande déjà rédigée (à comptabilite@, copie julien@) ; il ajoute la photo et envoie. Un nouvel essai garde la même référence, pour repérer un doublon.
+- La facture est toujours émise par **Par Faim de Vins SRL**, à 21 %. Le mail donne la base HTVA et la TVA, le n° de TVA au format Odoo (BE0123456789), un lien de vérification BCE et la marche à suivre.
+- Réglages : bloc `CONFIG` en haut du script de `facture/index.html` (alias FormSubmit, adresses, délai, dates du marché, taux).
 
 ## 1. Mise en ligne sur GitHub Pages (environ 10 minutes)
 

@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Demande reçue · Chalet Ruffus</title>
+</head>
+<body style="background:#000">
+<script>
+// FormSubmit redirige ici quand il a bien reçu la demande : on prévient la page du formulaire.
+var ref = (new URLSearchParams(location.search).get("ref") || "").replace(/[^A-Z0-9-]/gi, "").slice(0, 24);
+if (window.parent !== window) window.parent.postMessage({ ruffusFacture: "ok", ref: ref }, location.origin);
+else location.replace("./?merci=" + ref);
+</script>
+</body>
+</html>

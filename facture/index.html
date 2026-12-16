@@ -91,6 +91,12 @@ input::placeholder,textarea::placeholder{color:#6f685c}
 .retour{display:block;width:max-content;margin:26px auto 0;color:var(--or);font-size:13px;text-decoration:none;letter-spacing:.04em}
 .pot{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
 
+.secours{margin-top:16px;border:1px solid rgba(224,96,110,.55);border-radius:14px;padding:14px;background:rgba(184,66,79,.08);text-align:center}
+.secours p{font-size:13.5px}
+.secours-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 4px}
+.secours-btns button,.secours-btns a{display:block;padding:12px 8px;border-radius:10px;font:inherit;font-size:13.5px;font-weight:600;text-decoration:none;text-align:center}
+.secours-btns button{border:none;background:var(--degrade-or);color:#000}
+.secours-btns a{border:1px solid rgba(212,175,106,.55);color:var(--or-clair)}
 .merci{text-align:center;border:1px solid var(--ligne);border-radius:16px;background:var(--carte);padding:28px 20px;margin-top:6px}
 .merci .ok{width:54px;height:54px;border-radius:50%;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;background:rgba(63,143,90,.18);border:1px solid rgba(63,143,90,.6)}
 .merci .ok svg{width:26px;height:26px;color:#7fd39b}
@@ -114,10 +120,10 @@ input::placeholder,textarea::placeholder{color:#6f685c}
     <p class="intro">Vous avez réglé par <b>Bancontact</b>&nbsp;? Complétez ce formulaire et joignez la <b>photo de votre ticket Bancontact</b> ou de votre <b>extrait de compte</b>. Votre facture vous est envoyée après vérification.</p>
     <p class="emetteur">Facture émise par <b>Par Faim de Vins SRL</b>, exploitant du Chalet Ruffus<br>TVA BE&nbsp;0860.966.456 · montants TVA 21&nbsp;% comprise</p>
 
-    <form id="f" method="POST" enctype="multipart/form-data" novalidate>
-      <!-- Les champs envoyés par e-mail sont créés au moment de l'envoi (voir script). -->
+    <form id="f" method="POST" enctype="multipart/form-data" target="cible-envoi" novalidate>
+      <!-- Champs du mail créés au moment de l'envoi (voir script) -->
       <div id="envoi"></div>
-      <div class="pot" aria-hidden="true"><label>Ne pas remplir <input type="text" name="_honey" tabindex="-1" autocomplete="off"></label></div>
+      <div class="pot" aria-hidden="true"><label>Ne pas remplir <input type="text" id="honey" name="_honey" tabindex="-1" autocomplete="off"></label></div>
 
       <fieldset>
         <legend>Facture au nom de</legend>
@@ -214,10 +220,22 @@ input::placeholder,textarea::placeholder{color:#6f685c}
       </fieldset>
 
       <button class="envoyer" type="submit" id="b-envoyer">Envoyer ma demande</button>
+      <p class="aide" id="attente" hidden style="text-align:center;margin-top:10px">Envoi de votre demande et de la photo… cela peut prendre jusqu'à une minute.</p>
       <p class="err" id="err-global" hidden></p>
+      <div class="secours" id="secours" hidden>
+        <p><b>L'envoi automatique n'a pas abouti.</b> Vos informations sont toujours là.</p>
+        <div class="secours-btns">
+          <button type="button" id="b-reessayer">Réessayer</button>
+          <a id="b-mail" href="#">Envoyer par e-mail</a>
+        </div>
+        <p class="aide">Par e-mail, votre messagerie s'ouvre avec la demande déjà rédigée : ajoutez la photo du ticket en pièce jointe, puis envoyez.</p>
+      </div>
       <p class="note">Vos données servent uniquement à établir votre facture.<br>Par Faim de Vins SRL · Place du Becquerelle 5 · 7500 Tournai</p>
     </form>
   </section>
+
+  <!-- Envoi en arrière-plan : FormSubmit renvoie vers ok.html, qui confirme la réception -->
+  <iframe name="cible-envoi" id="cible-envoi" title="Envoi" src="about:blank" hidden></iframe>
 
   <!-- ============ CONFIRMATION ============ -->
   <section id="vue-merci" hidden>
@@ -236,17 +254,20 @@ input::placeholder,textarea::placeholder{color:#6f685c}
 <script>
 /* =====================================================================
    RÉGLAGES — à modifier ici si besoin.
-   destinataire : adresse (ou alias FormSubmit) qui reçoit les demandes
-   copie        : adresse(s) en copie, séparées par des virgules
+   formsubmit : alias FormSubmit de julien@vinsbrunin.com (activé le 16/12/2026)
+   copie      : adresse en copie de chaque demande
+   attente    : délai max d'un envoi avant de proposer « Réessayer » / « Envoyer par e-mail »
    ===================================================================== */
 const CONFIG = {
-  destinataire: "77de874df368c0fe05bfcc3a7b0f2208",   // alias FormSubmit de julien@vinsbrunin.com (activé le 16/12/2026)
+  formsubmit: "77de874df368c0fe05bfcc3a7b0f2208",
+  destinataire: "julien@vinsbrunin.com",   // pour l'envoi de secours par e-mail
   copie: "comptabilite@vinsbrunin.com",
+  attente: 100000,
   debut: "2026-12-10",          // ouverture du chalet
   fin:   "2027-01-03",          // dernier jour
   tauxTVA: 21,
   maxFichiers: 3,
-  maxTotal: 9.5 * 1024 * 1024,  // FormSubmit accepte 10 Mo de pièces jointes par envoi
+  maxTotal: 9.5 * 1024 * 1024,  // 10 Mo de justificatifs maximum par demande
   libelleFacture: "Consommations Chalet Ruffus – Marché de Noël de Tournai",
 };
 </script>
@@ -262,17 +283,13 @@ const iso = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0
 const dateFR = s => s.split("-").reverse().join("/");
 const taille = o => o < 1024 * 1024 ? Math.max(1, Math.round(o / 1024)) + " Ko" : (o / 1048576).toFixed(1).replace(".", ",") + " Mo";
 
-/* ---------- Confirmation après envoi (FormSubmit renvoie ici avec ?merci=…) ---------- */
+/* ---------- Confirmation (aussi affichée si on recharge la page après l'envoi : ?merci=…) ---------- */
 const params = new URLSearchParams(location.search);
 const refRetour = (params.get("merci") || "").replace(/[^A-Z0-9-]/gi, "").slice(0, 24);
 if (refRetour) {
   $("#vue-form").hidden = true;
   $("#vue-merci").hidden = false;
   $("#merci-ref").textContent = "Référence " + refRetour;
-  try {
-    const r = JSON.parse(sessionStorage.getItem("ruffus-facture") || "null");
-    if (r && r.ref === refRetour) $("#merci-recap").textContent = `${r.nom} · ${r.montant} · facture envoyée à ${r.email}`;
-  } catch (e) {}
   return;
 }
 
@@ -422,13 +439,50 @@ $$(".champ input, .champ select, .champ textarea").forEach(e => e.addEventListen
   if (!document.querySelector(".champ.ko")) $("#err-global").hidden = true;
 }));
 
-/* ---------- Envoi ---------- */
-const form = $("#f");
-form.action = "https://formsubmit.co/" + CONFIG.destinataire;
+/* ---------- Envoi ----------
+   Le formulaire est posté vers FormSubmit dans un cadre caché. Si FormSubmit
+   accepte la demande, il redirige le cadre vers ok.html, qui prévient la page :
+   la réception est confirmée. Sinon (erreur, délai dépassé), le client peut
+   réessayer ou envoyer sa demande par e-mail. Aucune demande n'est perdue sans
+   que le client le sache. */
+const form = $("#f"), cadre = $("#cible-envoi");
+form.action = "https://formsubmit.co/" + CONFIG.formsubmit;
 const val = id => $("#" + id).value.trim();
+let refCourante = "", envoiEnCours = false, minuterie = null, recapCourant = "", mailSecours = "";
+
+function afficherMerci(ref) {
+  envoiEnCours = false; clearTimeout(minuterie);
+  $("#vue-form").hidden = true;
+  $("#vue-merci").hidden = false;
+  $("#merci-ref").textContent = "Référence " + ref;
+  $("#merci-recap").textContent = recapCourant;
+  try { history.replaceState(null, "", location.pathname + "?merci=" + ref); } catch (e) {}
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function echec() {
+  if (!envoiEnCours) return;
+  envoiEnCours = false; clearTimeout(minuterie);
+  slots.forEach(s => { s.inp.disabled = false; });
+  const b = $("#b-envoyer"); b.disabled = false; b.textContent = "Envoyer ma demande"; b.hidden = true;
+  $("#attente").hidden = true;
+  $("#b-mail").href = mailSecours;
+  $("#secours").hidden = false;
+  $("#secours").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+window.addEventListener("message", e => {
+  if (e.origin !== location.origin || !e.data || e.data.ruffusFacture !== "ok") return;
+  if (e.data.ref === refCourante) afficherMerci(refCourante);   // même tardive, une confirmation fait foi
+});
+cadre.addEventListener("load", () => {
+  if (!envoiEnCours) return;
+  // Page de FormSubmit (erreur, contrôle…) au lieu de notre ok.html : échec
+  try { void cadre.contentWindow.location.href; } catch (e) { echec(); }
+});
+$("#b-reessayer").addEventListener("click", () => { $("#secours").hidden = true; $("#b-envoyer").hidden = false; form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event("submit", { cancelable: true })); });
 
 form.addEventListener("submit", e => {
   e.preventDefault();
+  if (envoiEnCours) return;
   $("#err-global").hidden = true;
   $$(".champ.ko").forEach(retirerErreur);
   const ko = [];
@@ -459,6 +513,7 @@ form.addEventListener("submit", e => {
   if (fichiers.length && total > CONFIG.maxTotal) { erreur(champ("fichiers"), "Les fichiers sont trop lourds (10 Mo au total maximum). Retirez-en un ou envoyez une photo plus légère."); ko.push("fichiers"); }
 
   if (ko.length) {
+    $("#secours").hidden = true; $("#b-envoyer").hidden = false;
     const premier = champ(ko[0]);
     premier.scrollIntoView({ behavior: "smooth", block: "center" });
     const champSaisie = premier.querySelector("input:not([type=file]),select,textarea");
@@ -468,24 +523,28 @@ form.addEventListener("submit", e => {
     return;
   }
 
-  /* Référence de la demande */
-  const n = new Date(), alpha = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  const ref = "RUF-" + String(n.getFullYear()).slice(2) + String(n.getMonth() + 1).padStart(2, "0") + String(n.getDate()).padStart(2, "0") + "-" +
-              Array.from({ length: 4 }, () => alpha[Math.floor(Math.random() * alpha.length)]).join("");
+  /* Référence : la même en cas de nouvel essai, pour repérer un éventuel doublon */
+  if (!refCourante) {
+    const n = new Date(), alpha = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    refCourante = "RUF-" + String(n.getFullYear()).slice(2) + String(n.getMonth() + 1).padStart(2, "0") + String(n.getDate()).padStart(2, "0") + "-" +
+                  Array.from({ length: 4 }, () => alpha[Math.floor(Math.random() * alpha.length)]).join("");
+  }
+  const ref = refCourante;
   const nomFacture = type === "societe" ? val("societe") : val("nom");
   const { htva, tva: montantTVA } = detailTVA(ttc);
   const pays = $("#pays").value;
   const be = tva.startsWith("BE");
   const verif = be ? "https://kbopub.economie.fgov.be/kbopub/toonondernemingps.html?lang=fr&ondernemingsnummer=" + tva.slice(2)
                    : tva ? "https://ec.europa.eu/taxation_customs/vies/#/vat-validation" : "";
+  const dossier = location.origin + location.pathname.replace(/[^/]*$/, "");
 
-  /* Champs de l'e-mail, dans l'ordre d'encodage Odoo */
+  /* Champs du mail, dans l'ordre d'encodage Odoo */
   const lignes = [
     ["_subject", `Demande de facture Chalet Ruffus · ${nomFacture} · ${eur(ttc)} · ${ref}`],
     ["_template", "table"],
     ["_captcha", "false"],
     ["_cc", CONFIG.copie],
-    ["_next", location.origin + location.pathname + "?merci=" + ref],
+    ["_next", dossier + "ok.html?ref=" + ref],
     ["Référence", ref],
     ["Société émettrice", "Par Faim de Vins SRL (pas Les Vins Brunin-Guillier)"],
     ["Facture au nom de", nomFacture],
@@ -497,12 +556,8 @@ form.addEventListener("submit", e => {
     lignes.push(["À l'attention de", val("attention") || "—"]);
   }
   lignes.push(
-    ["Rue", val("rue")],
-    ["Code postal", val("cp")],
-    ["Localité", val("ville")],
-    ["Pays", pays],
-    ["email", val("email")],
-    ["Téléphone", val("tel") || "—"],
+    ["Rue", val("rue")], ["Code postal", val("cp")], ["Localité", val("ville")], ["Pays", pays],
+    ["email", val("email")], ["Téléphone", val("tel") || "—"],
     ["Date de consommation", dateFR(d)],
     ["Montant TVAC", eur(ttc)],
     [`Base HTVA (${CONFIG.tauxTVA} %)`, eur(htva)],
@@ -517,18 +572,25 @@ form.addEventListener("submit", e => {
 
   const zone = $("#envoi"); zone.innerHTML = "";
   // Espaces insécables dans les libellés : FormSubmit remplace les espaces normales par « _ »
-  lignes.forEach(([k, v]) => { const i = document.createElement("input"); i.type = "hidden"; i.name = k.startsWith("_") ? k : k.replace(/ /g, "\u00a0"); i.value = v; zone.appendChild(i); });
+  lignes.forEach(([k, v]) => { const i = document.createElement("input"); i.type = "hidden"; i.name = k.startsWith("_") ? k : k.replace(/ /g, " "); i.value = v; zone.appendChild(i); });
+
+  /* E-mail de secours, prêt à envoyer (le client ajoute la photo) */
+  const corps = lignes.filter(([k]) => !k.startsWith("_") && !["Société émettrice", "Contrôle du n° de TVA", "Libellé de la ligne", "Marche à suivre", "Vérifier l'entreprise", "Envoi de la facture"].includes(k))
+                      .map(([k, v]) => (k === "email" ? "E-mail" : k) + " : " + v).join("\n");
+  mailSecours = "mailto:" + CONFIG.copie + "?cc=" + encodeURIComponent(CONFIG.destinataire) +
+    "&subject=" + encodeURIComponent(`Demande de facture Chalet Ruffus · ${nomFacture} · ${ref}`) +
+    "&body=" + encodeURIComponent("Bonjour,\n\nJe souhaite recevoir une facture (Par Faim de Vins SRL) pour ma consommation au Chalet Ruffus.\n\n" + corps +
+                                  "\n\n→ Photo du " + preuve.toLowerCase() + " en pièce jointe.\n\nMerci !");
+  recapCourant = `${nomFacture} · ${eur(ttc)} · réponse à ${val("email")}`;
+
   slots.forEach(s => { s.inp.disabled = !s.fichier; });   // pas de pièce jointe vide
-
-  try { sessionStorage.setItem("ruffus-facture", JSON.stringify({ ref, nom: nomFacture, montant: eur(ttc), email: val("email") })); } catch (err) {}
-  const b = $("#b-envoyer"); b.disabled = true; b.textContent = "Envoi en cours…";
+  envoiEnCours = true;
+  $("#secours").hidden = true;
+  const b = $("#b-envoyer"); b.hidden = false; b.disabled = true; b.textContent = "Envoi en cours…";
+  $("#attente").hidden = false;
+  minuterie = setTimeout(echec, CONFIG.attente);
   HTMLFormElement.prototype.submit.call(form);
-});
-
-/* Retour arrière depuis la page de FormSubmit : on réactive le formulaire */
-window.addEventListener("pageshow", () => {
-  slots.forEach(s => { s.inp.disabled = false; });
-  const b = $("#b-envoyer"); b.disabled = false; b.textContent = "Envoyer ma demande";
+  setTimeout(() => slots.forEach(s => { s.inp.disabled = false; }), 0);
 });
 })();
 </script>
